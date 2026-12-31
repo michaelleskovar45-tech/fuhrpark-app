@@ -1,0 +1,1526 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fuhrpark-Dispo v1.2</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #111827;
+      color: #f9fafb;
+    }
+    body.fahrer-mode nav button:not([data-tab="tab-handy"]) {
+      display: none !important;
+    }
+    body.fahrer-mode .tab:not(#tab-handy) {
+      display: none !important;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 18px;
+      background: #1f2937;
+      border-bottom: 1px solid #374151;
+    }
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    h1 { margin: 0; font-size: 18px; }
+    h2 { margin: 0 0 10px 0; font-size: 16px; }
+    .badge {
+      padding: 4px 9px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: bold;
+      background: #374151;
+      color: #e5e7eb;
+      display: inline-block;
+    }
+    .badge.ok { background: #065f46; color: #d1fae5; }
+    .badge.warn { background: #92400e; color: #fef3c7; }
+    .badge.err { background: #7f1d1d; color: #fecaca; }
+    .badge.info { background: #1e3a8a; color: #dbeafe; }
+    .clock-badge {
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: bold;
+      background: #111827;
+      border: 1px solid #4b5563;
+      color: #e5e7eb;
+      font-variant-numeric: tabular-nums;
+    }
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 12px 18px;
+      background: #161e2e;
+      border-bottom: 1px solid #374151;
+    }
+    button {
+      padding: 8px 12px;
+      border: 1px solid #4b5563;
+      border-radius: 6px;
+      background: #2563eb;
+      color: #fff;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    button.secondary { background: #374151; }
+    button.ok { background: #059669; border-color: #047857; }
+    button.btn-sm { padding: 5px 9px; font-size: 12px; }
+    main { padding: 18px; max-width: 1280px; margin: 0 auto; }
+    .tab { display: none; }
+    .tab.active { display: block; }
+    .card {
+      background: #1f2937;
+      border: 1px solid #374151;
+      border-radius: 8px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .kpi-box {
+      background: #111827;
+      border: 1px solid #374151;
+      border-radius: 6px;
+      padding: 10px;
+    }
+    .kpi-num { font-size: 20px; font-weight: bold; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 10px;
+    }
+    label { display: block; font-size: 13px; color: #cbd5e1; margin-bottom: 4px; }
+    input, select {
+      width: 100%;
+      padding: 8px;
+      border-radius: 6px;
+      border: 1px solid #4b5563;
+      background: #111827;
+      color: #f9fafb;
+    }
+    .day-pills {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+    .day-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 6px;
+      background: #111827;
+      border: 1px solid #4b5563;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .day-pill input { width: auto; margin: 0; }
+    .board-layout {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+    @media (max-width: 900px) {
+      .board-layout { grid-template-columns: 1fr; }
+    }
+    .pool-box, .drop-zone {
+      background: #111827;
+      border: 1px dashed #4b5563;
+      border-radius: 8px;
+      padding: 10px;
+      min-height: 110px;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .drag-over {
+      border-color: #38bdf8 !important;
+      background: #0f2942 !important;
+    }
+    .routes-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 12px;
+    }
+    .route-col {
+      background: #111827;
+      border: 1px solid #374151;
+      border-radius: 8px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .route-header {
+      border-bottom: 1px solid #374151;
+      padding-bottom: 8px;
+    }
+    .driver-drop {
+      margin-top: 6px;
+      padding: 7px 9px;
+      border-radius: 6px;
+      border: 1px dashed #60a5fa;
+      background: #172554;
+      font-size: 12px;
+      color: #dbeafe;
+    }
+    .draggable-chip, .stop-card {
+      padding: 8px 10px;
+      border-radius: 6px;
+      background: #1f2937;
+      border: 1px solid #4b5563;
+      margin-top: 6px;
+      cursor: grab;
+      font-size: 13px;
+    }
+    .draggable-chip:active, .stop-card:active { cursor: grabbing; }
+    .tour-item, .handy-item {
+      border: 1px solid #374151;
+      border-radius: 6px;
+      padding: 10px;
+      margin-top: 8px;
+      background: #111827;
+    }
+    .kunde-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 10px;
+      margin-top: 8px;
+      border-radius: 6px;
+      background: #1f2937;
+      border: 1px solid #374151;
+    }
+    .status-controls {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .muted { color: #9ca3af; font-size: 12px; }
+    .err { color: #fca5a5; font-size: 13px; margin-top: 8px; }
+    .sign-preview {
+      display: block;
+      max-height: 54px;
+      margin-top: 6px;
+      background: #fff;
+      border-radius: 4px;
+      padding: 2px;
+    }
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal.open { display: flex; }
+    .modal-box {
+      width: 100%;
+      max-width: 440px;
+      background: #1f2937;
+      border: 1px solid #4b5563;
+      border-radius: 8px;
+      padding: 16px;
+    }
+    canvas {
+      width: 100%;
+      height: 160px;
+      background: #ffffff;
+      border-radius: 6px;
+      touch-action: none;
+      margin: 8px 0;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Fuhrpark-Dispo v1.2</h1>
+    <div class="header-right">
+      <div id="live-clock" class="clock-badge">--.--.----, --:--:--</div>
+      <div id="sync-badge" class="badge warn">Lokal (localStorage)</div>
+    </div>
+  </header>
+
+  <nav>
+    <button type="button" data-tab="tab-dispo">1. Dispo-Board</button>
+    <button type="button" class="secondary" data-tab="tab-fahrzeuge">2. Fahrzeuge</button>
+    <button type="button" class="secondary" data-tab="tab-fahrer">3. Fahrer</button>
+    <button type="button" class="secondary" data-tab="tab-kunden">4. Kunden</button>
+    <button type="button" class="secondary" data-tab="tab-handy">5. Fahrer-Handy</button>
+    <button type="button" class="secondary" data-tab="tab-archiv">6. Archiv</button>
+    <button type="button" class="secondary" data-tab="tab-routen">7. Routenstammdaten</button>
+  </nav>
+
+  <main>
+    <section id="tab-dispo" class="tab active">
+      <div class="card">
+        <h2>Tagesplan laden &amp; Auslastung (Drag &amp; Drop)</h2>
+        <div class="grid" style="align-items:end;">
+          <div>
+            <label for="plan-datum">Einsatzdatum</label>
+            <input id="plan-datum" type="date" />
+          </div>
+          <div>
+            <label for="plan-tag">Wochentag (Routen-Präfix)</label>
+            <select id="plan-tag">
+              <option value="1">Montag (11xx)</option>
+              <option value="2">Dienstag (21xx)</option>
+              <option value="3">Mittwoch (31xx)</option>
+              <option value="4">Donnerstag (41xx)</option>
+              <option value="5">Freitag (51xx)</option>
+              <option value="6">Samstag (61xx)</option>
+            </select>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="ok" id="btn-generate-day">Tagesplan aus Stammrouten erzeugen</button>
+          </div>
+        </div>
+        <div id="dispo-kpis" class="kpi-grid" style="margin-top:12px;"></div>
+      </div>
+
+      <div class="board-layout">
+        <div>
+          <div class="card">
+            <h2>Abstellfeld (Überhang)</h2>
+            <div class="muted">Kunden bei Überladung hier ablegen oder direkt in eine andere Route ziehen.</div>
+            <div id="abstellfeld-zone" class="drop-zone" data-drop-abstell="1" style="margin-top:8px;"></div>
+          </div>
+
+          <div class="card">
+            <h2>Fahrer (auf Route ziehen)</h2>
+            <div id="fahrer-pool" class="pool-box"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Aktive Tagesrouten</h2>
+          <div id="dispo-board-routes" class="routes-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-fahrzeuge" class="tab">
+      <div class="card">
+        <h2>Fahrzeug hinzufügen</h2>
+        <div class="grid">
+          <div>
+            <label for="fzg-name">Name / Kennzeichen</label>
+            <input id="fzg-name" placeholder="z. B. G-123AB · LKW 1" />
+          </div>
+        </div>
+        <div style="margin-top:10px;">
+          <button type="button" id="btn-add-fzg">Speichern</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Fahrzeugliste</h2>
+        <div id="fzg-list"></div>
+      </div>
+    </section>
+
+    <section id="tab-fahrer" class="tab">
+      <div class="card">
+        <h2>Fahrer hinzufügen</h2>
+        <div class="grid">
+          <div>
+            <label for="fahrer-persnr">Personalnummer (Login)</label>
+            <input id="fahrer-persnr" placeholder="z. B. 1" />
+          </div>
+          <div>
+            <label for="fahrer-name">Name</label>
+            <input id="fahrer-name" placeholder="z. B. Max Mustermann" />
+          </div>
+          <div>
+            <label for="fahrer-tel">Telefonnummer</label>
+            <input id="fahrer-tel" placeholder="z. B. 0664 1234567" />
+          </div>
+          <div>
+            <label for="fahrer-fs">Führerscheinklassen</label>
+            <input id="fahrer-fs" placeholder="z. B. C, CE, C95" />
+          </div>
+          <div>
+            <label for="fahrer-status">Status</label>
+            <select id="fahrer-status">
+              <option value="Verfügbar">Verfügbar</option>
+              <option value="Im Einsatz">Im Einsatz</option>
+              <option value="Urlaub">Urlaub</option>
+              <option value="Krank">Krank</option>
+            </select>
+          </div>
+          <div>
+            <label for="fahrer-lkw">Stamm-LKW</label>
+            <input id="fahrer-lkw" placeholder="z. B. G-123AB" />
+          </div>
+          <div>
+            <label for="fahrer-c95">C95 gültig bis</label>
+            <input id="fahrer-c95" type="date" />
+          </div>
+          <div>
+            <label for="fahrer-schicht">Schicht</label>
+            <input id="fahrer-schicht" placeholder="z. B. Tag / Regio" />
+          </div>
+          <div>
+            <label for="fahrer-notiz">Dispo-Notiz</label>
+            <input id="fahrer-notiz" placeholder="z. B. Hebebühne" />
+          </div>
+        </div>
+        <div style="margin-top:10px;">
+          <button type="button" id="btn-add-fahrer">Speichern</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Fahrerliste</h2>
+        <div id="fahrer-list"></div>
+      </div>
+    </section>
+
+    <section id="tab-kunden" class="tab">
+      <div class="card">
+        <h2>Kunde hinzufügen (inkl. Liefertage &amp; Standard-RC/PAL)</h2>
+        <div class="grid">
+          <div>
+            <label for="kunde-nr">Kundennummer</label>
+            <input id="kunde-nr" placeholder="z. B. K-01" />
+          </div>
+          <div>
+            <label for="kunde-name">Kundenname</label>
+            <input id="kunde-name" placeholder="z. B. Kunde 1" />
+          </div>
+          <div>
+            <label for="kunde-adresse">Adresse</label>
+            <input id="kunde-adresse" placeholder="z. B. Griesgasse 12, 8020 Graz" />
+          </div>
+          <div>
+            <label for="kunde-lieferinfo">Lieferinfo</label>
+            <input id="kunde-lieferinfo" placeholder="z. B. Rampe Tor 2, Hubwagen" />
+          </div>
+          <div>
+            <label for="kunde-rc">Standard RC Liefer</label>
+            <input id="kunde-rc" type="number" min="0" value="0" />
+          </div>
+          <div>
+            <label for="kunde-pal">Standard PAL Liefer</label>
+            <input id="kunde-pal" type="number" min="0" value="0" />
+          </div>
+        </div>
+        <div style="margin-top:10px;">
+          <label>Liefertage (erzeugt automatisch Einträge auf 11xx / 21xx / 31xx / 41xx / 51xx / 61xx)</label>
+          <div id="kunde-tage" class="day-pills">
+            <label class="day-pill"><input type="checkbox" value="1" /> Mo (11xx)</label>
+            <label class="day-pill"><input type="checkbox" value="2" /> Di (21xx)</label>
+            <label class="day-pill"><input type="checkbox" value="3" /> Mi (31xx)</label>
+            <label class="day-pill"><input type="checkbox" value="4" /> Do (41xx)</label>
+            <label class="day-pill"><input type="checkbox" value="5" /> Fr (51xx)</label>
+            <label class="day-pill"><input type="checkbox" value="6" /> Sa (61xx)</label>
+          </div>
+        </div>
+        <div style="margin-top:10px;">
+          <button type="button" id="btn-add-kunde">Speichern &amp; in Tagesrouten hinterlegen</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Kundenliste</h2>
+        <div id="kunde-list"></div>
+      </div>
+    </section>
+
+    <section id="tab-handy" class="tab">
+      <div class="card" id="handy-login-card">
+        <h2>Fahrer-Login</h2>
+        <div class="grid">
+          <div>
+            <label for="login-persnr">Personalnummer</label>
+            <input id="login-persnr" type="password" placeholder="z. B. 1" autocomplete="off" />
+          </div>
+        </div>
+        <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" id="btn-fahrer-login">Anmelden</button>
+          <button type="button" class="secondary" id="btn-dispo-ansicht">Dispo-Gesamtansicht</button>
+        </div>
+        <div id="login-error" class="err"></div>
+      </div>
+
+      <div class="card" id="handy-session-bar" style="display:none;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+          <div id="handy-session-info"></div>
+          <button type="button" class="secondary btn-sm" id="btn-fahrer-logout">Abmelden</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Fahrer-Ansicht (aktive Touren)</h2>
+        <div id="handy-list"></div>
+      </div>
+    </section>
+
+    <section id="tab-archiv" class="tab">
+      <div class="card">
+        <h2>Archiv (beendete Touren &amp; Zustellnachweise)</h2>
+        <div id="archiv-list"></div>
+      </div>
+    </section>
+
+    <section id="tab-routen" class="tab">
+      <div class="card">
+        <h2>Fixe Routenstammdaten anlegen</h2>
+        <div class="grid">
+          <div>
+            <label for="route-tag">Wochentag (Präfix)</label>
+            <select id="route-tag">
+              <option value="1">Montag (11xx)</option>
+              <option value="2">Dienstag (21xx)</option>
+              <option value="3">Mittwoch (31xx)</option>
+              <option value="4">Donnerstag (41xx)</option>
+              <option value="5">Freitag (51xx)</option>
+              <option value="6">Samstag (61xx)</option>
+            </select>
+          </div>
+          <div>
+            <label for="route-nr">Routen-Nummer (z. B. 1101, 5101)</label>
+            <input id="route-nr" placeholder="wird automatisch auf Präfix angepasst" />
+          </div>
+          <div>
+            <label for="route-gebiet">Gebiet / Bezeichnung</label>
+            <input id="route-gebiet" placeholder="z. B. Graz Nord" />
+          </div>
+          <div>
+            <label for="route-max-rc">Max. Kapazität RC</label>
+            <input id="route-max-rc" type="number" min="1" value="40" />
+          </div>
+          <div>
+            <label for="route-max-pal">Max. Kapazität PAL</label>
+            <input id="route-max-pal" type="number" min="1" value="20" />
+          </div>
+          <div>
+            <label for="route-fahrer">Standard-Fahrer (optional)</label>
+            <select id="route-fahrer"></select>
+          </div>
+        </div>
+        <div style="margin-top:10px;">
+          <button type="button" id="btn-add-route">Stammroute speichern</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Stammkunden einer Route zuordnen</h2>
+        <div class="grid">
+          <div>
+            <label for="assign-route-id">Route</label>
+            <select id="assign-route-id"></select>
+          </div>
+          <div>
+            <label for="assign-kunde-idx">Kunde</label>
+            <select id="assign-kunde-idx"></select>
+          </div>
+          <div>
+            <label for="assign-rc">RC Liefer</label>
+            <input id="assign-rc" type="number" min="0" value="4" />
+          </div>
+          <div>
+            <label for="assign-pal">PAL Liefer</label>
+            <input id="assign-pal" type="number" min="0" value="2" />
+          </div>
+        </div>
+        <div style="margin-top:10px;">
+          <button type="button" class="ok" id="btn-assign-kunde">Kunde auf Route hinterlegen</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Angelegte Routenstammdaten (11xx – 61xx)</h2>
+        <div id="route-master-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="sign-modal" class="modal">
+    <div class="modal-box">
+      <h3 id="sign-title" style="margin:0 0 8px 0;">Unterschrift</h3>
+      <label for="sign-klarschrift">Klarschrift / Name (Übernehmer)</label>
+      <input id="sign-klarschrift" placeholder="Vor- und Nachname" />
+      <canvas id="sign-canvas" width="400" height="160"></canvas>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="secondary" id="btn-clear-sign">Löschen</button>
+        <button type="button" class="ok" id="btn-save-sign">Übernehmen</button>
+        <button type="button" class="secondary" id="btn-close-sign">Abbrechen</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <script>
+    (function () {
+      var STORAGE_KEY = "fuhrpark_dispo_state_v1_2";
+      var SESSION_KEY = "fuhrpark_dispo_fahrer_session_v1";
+      var DB_PATH = "fuhrpark_dispo/v1_2";
+
+      var DAY_PREFIX = {
+        "1": "11",
+        "2": "21",
+        "3": "31",
+        "4": "41",
+        "5": "51",
+        "6": "61"
+      };
+      var DAY_NAMES = {
+        "1": "Montag",
+        "2": "Dienstag",
+        "3": "Mittwoch",
+        "4": "Donnerstag",
+        "5": "Freitag",
+        "6": "Samstag"
+      };
+
+      var firebaseConfig = {
+        apiKey: "AIzaSyCdZKm7CZ78VircAmg5gTHnXHykNuDbzlo",
+        authDomain: "fuhrpark-dispo.firebaseapp.com",
+        databaseURL: "https://fuhrpark-dispo-default-rtdb.europe-west1.firebasedatabase.app",
+        projectId: "fuhrpark-dispo",
+        storageBucket: "fuhrpark-dispo.appspot.com",
+        appId: ""
+      };
+
+      var state = {
+        fahrzeuge: ["LKW 1 · Graz", "Sprinter 2 · Seiersberg"],
+        fahrer: [],
+        kunden: [],
+        stammrouten: [
+          { id: "r_1101", day: "1", nr: "1101", gebiet: "Graz Nord", maxRc: 40, maxPal: 20, fahrer: "", stops: [] },
+          { id: "r_1102", day: "1", nr: "1102", gebiet: "Graz Süd", maxRc: 40, maxPal: 20, fahrer: "", stops: [] },
+          { id: "r_2101", day: "2", nr: "2101", gebiet: "Graz Nord", maxRc: 40, maxPal: 20, fahrer: "", stops: [] },
+          { id: "r_3101", day: "3", nr: "3101", gebiet: "Graz Nord", maxRc: 40, maxPal: 20, fahrer: "", stops: [] },
+          { id: "r_4101", day: "4", nr: "4101", gebiet: "Graz Nord", maxRc: 40, maxPal: 20, fahrer: "", stops: [] },
+          { id: "r_5101", day: "5", nr: "5101", gebiet: "Graz Nord", maxRc: 40, maxPal: 20, fahrer: "", stops: [] },
+          { id: "r_6101", day: "6", nr: "6101", gebiet: "Graz Nord", maxRc: 40, maxPal: 20, fahrer: "", stops: [] }
+        ],
+        touren: [],
+        abstellfeld: []
+      };
+
+      var loggedInFahrer = null;
+      var activeTabId = "tab-dispo";
+      var dbRef = null;
+      var activeSign = null;
+      var drawing = false;
+
+      function isFahrerMode() {
+        return Boolean(loggedInFahrer);
+      }
+
+      function esc(val) {
+        return String(val == null ? "" : val)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function toNum(v) {
+        var n = Number(v);
+        return Number.isFinite(n) && n >= 0 ? Math.floor(n) : 0;
+      }
+
+      function getNowStamp() {
+        return new Date().toLocaleString("de-AT", {
+          day: "2-digit", month: "2-digit", year: "numeric",
+          hour: "2-digit", minute: "2-digit", second: "2-digit"
+        });
+      }
+
+      function getTodayISO() {
+        var d = new Date();
+        return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+      }
+
+      function getDayFromISO(iso) {
+        var parts = (iso || "").split("-");
+        if (parts.length !== 3) return "1";
+        var dt = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+        var wd = dt.getDay();
+        if (wd === 0) return "1";
+        return String(wd);
+      }
+
+      function enforceRouteNr(day, rawNr) {
+        var prefix = DAY_PREFIX[String(day)] || "11";
+        var digits = String(rawNr || "").replace(/\D/g, "");
+        if (!digits) return prefix + "01";
+        if (digits.indexOf(prefix) === 0 && digits.length >= 4) return digits.slice(0, 4);
+        var suffix = digits.slice(-2).padStart(2, "0");
+        return prefix + suffix;
+      }
+
+      function setBadge(text, cls) {
+        var el = document.getElementById("sync-badge");
+        el.textContent = text;
+        el.className = "badge " + (cls || "");
+      }
+
+      function statusBadgeClass(status) {
+        if (status === "Entladen") return "ok";
+        if (status === "Problem") return "err";
+        return "info";
+      }
+
+      function saveLocal() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+      }
+
+      function persistState() {
+        saveLocal();
+        if (dbRef) {
+          dbRef.set(state).catch(function () { setBadge("Sync-Fehler", "warn"); });
+        }
+      }
+
+      function normalizeFahrer(list) {
+        if (!Array.isArray(list)) return [];
+        return list.map(function (f) {
+          if (!f || typeof f !== "object") return null;
+          return {
+            persNr: String(f.persNr || "").trim(),
+            name: f.name || "",
+            tel: f.tel || "",
+            fs: f.fs || "",
+            status: f.status || "Verfügbar",
+            lkw: f.lkw || "",
+            c95: f.c95 || "",
+            schicht: f.schicht || "",
+            notiz: f.notiz || ""
+          };
+        }).filter(function (f) { return f && f.name; });
+      }
+
+      function normalizeKunden(list) {
+        if (!Array.isArray(list)) return [];
+        return list.map(function (k) {
+          if (!k || typeof k !== "object") return null;
+          return {
+            nr: k.nr || "",
+            name: k.name || "",
+            adresse: k.adresse || "",
+            lieferinfo: k.lieferinfo || "",
+            rc: toNum(k.rc),
+            pal: toNum(k.pal),
+            tage: Array.isArray(k.tage) ? k.tage.map(String) : []
+          };
+        }).filter(function (k) { return k && k.name; });
+      }
+
+      function normalizeStop(s) {
+        return {
+          kunde: s.kunde || "",
+          status: (s.status === "Entladen" || s.status === "Problem") ? s.status : "Beladen",
+          rcLiefer: toNum(s.rcLiefer),
+          palLiefer: toNum(s.palLiefer),
+          rcRetour: toNum(s.rcRetour),
+          palRetour: toNum(s.palRetour),
+          problemGrund: s.problemGrund || "",
+          statusZeit: s.statusZeit || "",
+          zugestelltVon: s.zugestelltVon || ""
+        };
+      }
+
+      function normalizeStammrouten(list) {
+        if (!Array.isArray(list)) return [];
+        return list.map(function (r) {
+          var day = DAY_PREFIX[String(r.day)] ? String(r.day) : "1";
+          return {
+            id: r.id || ("r_" + Math.random().toString(36).slice(2)),
+            day: day,
+            nr: enforceRouteNr(day, r.nr),
+            gebiet: r.gebiet || "",
+            maxRc: Math.max(1, toNum(r.maxRc) || 40),
+            maxPal: Math.max(1, toNum(r.maxPal) || 20),
+            fahrer: r.fahrer || "",
+            stops: Array.isArray(r.stops) ? r.stops.map(normalizeStop) : []
+          };
+        });
+      }
+
+      function normalizeTouren(list) {
+        if (!Array.isArray(list)) return [];
+        return list.map(function (t) {
+          var stops = Array.isArray(t.stops) ? t.stops.map(normalizeStop) : [];
+          return {
+            id: t.id || ("t_" + Math.random().toString(36).slice(2)),
+            nr: t.nr || "",
+            day: String(t.day || "1"),
+            gebiet: t.gebiet || "",
+            datum: t.datum || "",
+            fahrer: t.fahrer || "",
+            maxRc: Math.max(1, toNum(t.maxRc) || 40),
+            maxPal: Math.max(1, toNum(t.maxPal) || 20),
+            status: t.status === "archiviert" ? "archiviert" : "aktiv",
+            erstelltAm: t.erstelltAm || "",
+            beendetAm: t.beendetAm || "",
+            beendetVon: t.beendetVon || "",
+            stops: stops,
+            kundenSignaturen: t.kundenSignaturen && typeof t.kundenSignaturen === "object" ? t.kundenSignaturen : {}
+          };
+        });
+      }
+
+      function loadSession() {
+        try {
+          var persNr = sessionStorage.getItem(SESSION_KEY);
+          if (!persNr) return;
+          var match = normalizeFahrer(state.fahrer).find(function (f) {
+            return String(f.persNr || "").trim() === String(persNr).trim();
+          });
+          loggedInFahrer = match || null;
+        } catch (e) { loggedInFahrer = null; }
+      }
+
+      function saveSession(persNr) {
+        try {
+          if (persNr) sessionStorage.setItem(SESSION_KEY, persNr);
+          else sessionStorage.removeItem(SESSION_KEY);
+        } catch (e) {}
+      }
+
+      function applyRoleNavigation() {
+        var fahrerAktiv = isFahrerMode();
+        document.body.classList.toggle("fahrer-mode", fahrerAktiv);
+        if (fahrerAktiv) activeTabId = "tab-handy";
+        document.querySelectorAll("nav button[data-tab]").forEach(function (btn) {
+          var tab = btn.getAttribute("data-tab");
+          var allowed = !fahrerAktiv || tab === "tab-handy";
+          btn.style.display = allowed ? "" : "none";
+          btn.disabled = !allowed;
+          btn.classList.toggle("secondary", tab !== activeTabId);
+        });
+        document.querySelectorAll(".tab").forEach(function (el) {
+          el.classList.toggle("active", el.id === activeTabId);
+        });
+      }
+
+      function switchTab(tabId) {
+        if (isFahrerMode() && tabId !== "tab-handy") {
+          activeTabId = "tab-handy";
+          applyRoleNavigation();
+          return;
+        }
+        activeTabId = tabId;
+        applyRoleNavigation();
+      }
+
+      function getAktiveTouren() {
+        return normalizeTouren(state.touren).filter(function (t) { return t.status !== "archiviert"; });
+      }
+
+      function getArchivTouren() {
+        return normalizeTouren(state.touren).filter(function (t) { return t.status === "archiviert"; });
+      }
+
+      function calcTourLoad(tour) {
+        var rc = 0, pal = 0;
+        (tour.stops || []).forEach(function (s) {
+          rc += toNum(s.rcLiefer);
+          pal += toNum(s.palLiefer);
+        });
+        return { rc: rc, pal: pal };
+      }
+
+      function loadBadge(load, tour) {
+        var rcPct = (load.rc / Math.max(1, tour.maxRc || 40)) * 100;
+        var palPct = (load.pal / Math.max(1, tour.maxPal || 20)) * 100;
+        var pct = Math.max(rcPct, palPct);
+        if (pct > 100) return '<span class="badge err">Überladen (' + load.rc + '/' + tour.maxRc + ' RC · ' + load.pal + '/' + tour.maxPal + ' PAL)</span>';
+        if (pct >= 85) return '<span class="badge warn">Voll (' + load.rc + '/' + tour.maxRc + ' RC · ' + load.pal + '/' + tour.maxPal + ' PAL)</span>';
+        return '<span class="badge ok">' + load.rc + '/' + tour.maxRc + ' RC · ' + load.pal + '/' + tour.maxPal + ' PAL</span>';
+      }
+
+      function renderBoard() {
+        var aktive = getAktiveTouren();
+        var abstell = Array.isArray(state.abstellfeld) ? state.abstellfeld.map(normalizeStop) : [];
+        var totalRc = 0, totalPal = 0, overCount = 0;
+
+        aktive.forEach(function (t) {
+          var l = calcTourLoad(t);
+          totalRc += l.rc;
+          totalPal += l.pal;
+          if (l.rc > (t.maxRc || 40) || l.pal > (t.maxPal || 20)) overCount++;
+        });
+
+        document.getElementById("dispo-kpis").innerHTML =
+          '<div class="kpi-box"><div class="muted">Aktive Routen</div><div class="kpi-num">' + aktive.length + '</div></div>' +
+          '<div class="kpi-box"><div class="muted">Abstellfeld</div><div class="kpi-num">' + abstell.length + '</div></div>' +
+          '<div class="kpi-box"><div class="muted">Überladene Routen</div><div class="kpi-num">' + overCount + '</div></div>' +
+          '<div class="kpi-box"><div class="muted">Gesamt RC / PAL</div><div class="kpi-num">' + totalRc + ' / ' + totalPal + '</div></div>';
+
+        var abstellEl = document.getElementById("abstellfeld-zone");
+        abstellEl.innerHTML = abstell.length
+          ? abstell.map(function (s, idx) {
+              return '<div class="stop-card" draggable="true" data-drag-type="stop" data-from-abstell="' + idx + '">' +
+                '<div><strong>' + esc(s.kunde) + '</strong></div>' +
+                '<div class="muted">' + toNum(s.rcLiefer) + ' RC · ' + toNum(s.palLiefer) + ' PAL</div>' +
+              '</div>';
+            }).join("")
+          : '<div class="muted">Leer – Kunden hier ablegen.</div>';
+
+        var fahrerPool = document.getElementById("fahrer-pool");
+        var fahrerList = normalizeFahrer(state.fahrer);
+        fahrerPool.innerHTML = fahrerList.length
+          ? fahrerList.map(function (f) {
+              var label = (f.persNr ? "[" + f.persNr + "] " : "") + f.name;
+              return '<div class="draggable-chip" draggable="true" data-drag-type="driver" data-driver-label="' + esc(f.name + (f.persNr ? " [" + f.persNr + "]" : "")) + '">' +
+                '<strong>' + esc(label) + '</strong>' +
+                (f.lkw ? '<div class="muted">' + esc(f.lkw) + '</div>' : '') +
+              '</div>';
+            }).join("")
+          : '<div class="muted">Keine Fahrer im Tab 3.</div>';
+
+        var routesEl = document.getElementById("dispo-board-routes");
+        routesEl.innerHTML = aktive.length
+          ? aktive.map(function (t) {
+              var load = calcTourLoad(t);
+              var stopsHtml = (t.stops || []).map(function (s, sIdx) {
+                return '<div class="stop-card" draggable="true" data-drag-type="stop" data-from-tour="' + esc(t.id) + '" data-from-stop="' + sIdx + '">' +
+                  '<div style="display:flex;justify-content:space-between;gap:6px;">' +
+                    '<strong>' + esc(s.kunde) + '</strong>' +
+                    '<span class="badge ' + statusBadgeClass(s.status) + '">' + esc(s.status) + '</span>' +
+                  '</div>' +
+                  '<div class="muted">' + toNum(s.rcLiefer) + ' RC · ' + toNum(s.palLiefer) + ' PAL</div>' +
+                '</div>';
+              }).join("");
+
+              return '<div class="route-col" data-drop-tour="' + esc(t.id) + '">' +
+                '<div class="route-header">' +
+                  '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">' +
+                    '<strong>Route ' + esc(t.nr) + '</strong>' +
+                    '<button type="button" class="btn-sm ok" data-finish-tour="' + esc(t.id) + '">Beenden</button>' +
+                  '</div>' +
+                  '<div class="muted">' + esc(t.gebiet || "-") + ' · ' + esc(t.datum || "-") + '</div>' +
+                  '<div style="margin-top:6px;">' + loadBadge(load, t) + '</div>' +
+                  '<div class="driver-drop" data-drop-driver-tour="' + esc(t.id) + '">' +
+                    'Fahrer (hier ablegen): <strong>' + esc(t.fahrer || "Nicht zugewiesen") + '</strong>' +
+                  '</div>' +
+                '</div>' +
+                '<div class="drop-zone" data-drop-tour="' + esc(t.id) + '">' +
+                  (stopsHtml || '<div class="muted">Kunden hier ablegen</div>') +
+                '</div>' +
+              '</div>';
+            }).join("")
+          : '<div class="muted">Keine aktiven Tagesrouten. Oben auf „Tagesplan aus Stammrouten erzeugen“ klicken.</div>';
+      }
+
+      function renderStammdaten() {
+        var fahrer = normalizeFahrer(state.fahrer);
+        var kunden = normalizeKunden(state.kunden);
+        var routen = normalizeStammrouten(state.stammrouten);
+
+        document.getElementById("route-fahrer").innerHTML =
+          '<option value="">-- Kein Standard-Fahrer --</option>' +
+          fahrer.map(function (f) {
+            var val = f.name + (f.persNr ? " [" + f.persNr + "]" : "");
+            return '<option value="' + esc(val) + '">' + esc((f.persNr ? "[" + f.persNr + "] " : "") + f.name) + '</option>';
+          }).join("");
+
+        document.getElementById("assign-route-id").innerHTML = routen.map(function (r) {
+          return '<option value="' + esc(r.id) + '">' + esc(r.nr + " · " + (DAY_NAMES[r.day] || "") + " · " + (r.gebiet || "")) + '</option>';
+        }).join("");
+
+        document.getElementById("assign-kunde-idx").innerHTML = kunden.map(function (k, i) {
+          return '<option value="' + i + '">' + esc((k.nr ? "[" + k.nr + "] " : "") + k.name) + '</option>';
+        }).join("");
+
+        document.getElementById("route-master-list").innerHTML = routen.length
+          ? routen.map(function (r) {
+              var stopNames = (r.stops || []).map(function (s) {
+                return s.kunde + " (" + toNum(s.rcLiefer) + " RC / " + toNum(s.palLiefer) + " PAL)";
+              }).join(", ") || "Keine Stammkunden";
+              return '<div class="tour-item">' +
+                '<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">' +
+                  '<div><strong>Route ' + esc(r.nr) + '</strong> <span class="badge info">' + esc(DAY_NAMES[r.day] || "") + '</span> · ' + esc(r.gebiet || "-") + '</div>' +
+                  '<button type="button" class="btn-sm secondary" data-del-route="' + esc(r.id) + '">Löschen</button>' +
+                '</div>' +
+                '<div class="muted">Max: ' + r.maxRc + ' RC / ' + r.maxPal + ' PAL · Fahrer: ' + esc(r.fahrer || "-") + '</div>' +
+                '<div class="muted" style="margin-top:4px;">Stammkunden: ' + esc(stopNames) + '</div>' +
+              '</div>';
+            }).join("")
+          : '<div class="muted">Noch keine Stammrouten angelegt.</div>';
+      }
+
+      function renderFahrzeuge() {
+        document.getElementById("fzg-list").innerHTML = state.fahrzeuge.length
+          ? state.fahrzeuge.map(function (f) { return '<div class="tour-item">' + esc(f) + '</div>'; }).join("")
+          : '<div class="muted">Keine Fahrzeuge.</div>';
+      }
+
+      function renderFahrer() {
+        var list = normalizeFahrer(state.fahrer);
+        document.getElementById("fahrer-list").innerHTML = list.length
+          ? list.map(function (f, i) {
+              return '<div class="tour-item">' +
+                '<div style="display:flex;justify-content:space-between;gap:8px;">' +
+                  '<div><strong>' + esc(f.name) + '</strong> <span class="badge">Pers.-Nr. ' + esc(f.persNr || "-") + '</span></div>' +
+                  '<button type="button" class="btn-sm secondary" data-del-fahrer="' + i + '">Löschen</button>' +
+                '</div>' +
+                '<div class="muted">' + esc([f.tel, f.fs, f.lkw, f.schicht].filter(Boolean).join(" · ")) + '</div>' +
+              '</div>';
+            }).join("")
+          : '<div class="muted">Keine Fahrer.</div>';
+      }
+
+      function renderKunden() {
+        var list = normalizeKunden(state.kunden);
+        document.getElementById("kunde-list").innerHTML = list.length
+          ? list.map(function (k, i) {
+              var tageTxt = (k.tage || []).map(function (d) { return (DAY_NAMES[d] || d) + " (" + (DAY_PREFIX[d] || "") + "xx)"; }).join(", ");
+              return '<div class="kunde-row">' +
+                '<div>' +
+                  '<div><strong>' + esc((k.nr ? "[" + k.nr + "] " : "") + k.name) + '</strong></div>' +
+                  '<div class="muted">Standard: ' + toNum(k.rc) + ' RC / ' + toNum(k.pal) + ' PAL · Tage: ' + esc(tageTxt || "-") + '</div>' +
+                '</div>' +
+                '<button type="button" class="btn-sm secondary" data-del-kunde="' + i + '">Löschen</button>' +
+              '</div>';
+            }).join("")
+          : '<div class="muted">Keine Kunden.</div>';
+      }
+
+      function tourGehoertZuFahrer(tour, fahrer) {
+        if (!fahrer) return true;
+        var fText = String(tour.fahrer || "").toLowerCase();
+        var persMatch = fahrer.persNr && fText.indexOf("[" + String(fahrer.persNr).toLowerCase() + "]") !== -1;
+        var nameMatch = fahrer.name && fText.indexOf(fahrer.name.toLowerCase()) !== -1;
+        return Boolean(persMatch || nameMatch);
+      }
+
+      function renderHandy() {
+        var loginCard = document.getElementById("handy-login-card");
+        var sessionBar = document.getElementById("handy-session-bar");
+        var sessionInfo = document.getElementById("handy-session-info");
+
+        if (loggedInFahrer) {
+          loginCard.style.display = "none";
+          sessionBar.style.display = "block";
+          sessionInfo.innerHTML = 'Angemeldet als <strong>' + esc(loggedInFahrer.name) + '</strong> <span class="badge ok">Pers.-Nr. ' + esc(loggedInFahrer.persNr) + '</span>';
+        } else {
+          loginCard.style.display = "block";
+          sessionBar.style.display = "none";
+        }
+        applyRoleNavigation();
+
+        var aktive = getAktiveTouren();
+        var sichtbare = loggedInFahrer ? aktive.filter(function (t) { return tourGehoertZuFahrer(t, loggedInFahrer); }) : aktive;
+
+        document.getElementById("handy-list").innerHTML = sichtbare.length
+          ? sichtbare.map(function (t) {
+              var sigMap = t.kundenSignaturen || {};
+              var rows = (t.stops || []).map(function (s, sIdx) {
+                var sig = sigMap[s.kunde] || {};
+                return '<div class="kunde-row">' +
+                  '<div>' +
+                    '<div><strong>' + esc(s.kunde) + '</strong> <span class="badge ' + statusBadgeClass(s.status) + '">' + esc(s.status) + '</span></div>' +
+                    '<div class="muted">Liefer: ' + toNum(s.rcLiefer) + ' RC / ' + toNum(s.palLiefer) + ' PAL · Retour: ' + toNum(s.rcRetour) + ' RC / ' + toNum(s.palRetour) + ' PAL</div>' +
+                    (sig.bild ? '<img src="' + esc(sig.bild) + '" alt="Unterschrift" class="sign-preview" />' : '') +
+                  '</div>' +
+                  '<div class="status-controls">' +
+                    '<button type="button" class="btn-sm secondary" data-set-status="' + esc(t.id) + '" data-stop="' + sIdx + '" data-status="Beladen">Beladen</button>' +
+                    '<button type="button" class="btn-sm ok" data-set-status="' + esc(t.id) + '" data-stop="' + sIdx + '" data-status="Entladen">Entladen</button>' +
+                    '<button type="button" class="btn-sm" style="background:#991b1b;" data-set-status="' + esc(t.id) + '" data-stop="' + sIdx + '" data-status="Problem">Problem</button>' +
+                    '<button type="button" class="btn-sm" data-sign="' + esc(t.id) + '" data-skunde="' + esc(s.kunde) + '">Unterschrift</button>' +
+                  '</div>' +
+                '</div>';
+              }).join("");
+              return '<div class="handy-item">' +
+                '<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">' +
+                  '<div><strong>Route ' + esc(t.nr) + '</strong> · ' + esc(t.gebiet || "-") + '</div>' +
+                  '<button type="button" class="btn-sm ok" data-finish-tour="' + esc(t.id) + '">Tour beenden</button>' +
+                '</div>' +
+                '<div class="muted">' + esc(t.datum || "-") + ' · ' + esc(t.fahrer || "-") + '</div>' +
+                rows +
+              '</div>';
+            }).join("")
+          : '<div class="muted">Keine aktiven Touren zugewiesen.</div>';
+      }
+
+      function renderArchiv() {
+        var archiv = getArchivTouren();
+        document.getElementById("archiv-list").innerHTML = archiv.length
+          ? archiv.map(function (t) {
+              return '<div class="tour-item">' +
+                '<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">' +
+                  '<div><strong>Route ' + esc(t.nr) + '</strong> · ' + esc(t.gebiet || "-") + ' <span class="badge ok">Beendet</span></div>' +
+                  '<button type="button" class="btn-sm secondary" data-reopen-tour="' + esc(t.id) + '">Wieder öffnen</button>' +
+                '</div>' +
+                '<div class="muted">Datum: ' + esc(t.datum || "-") + ' · Fahrer: ' + esc(t.fahrer || "-") + ' · Ende: ' + esc(t.beendetAm || "-") + '</div>' +
+              '</div>';
+            }).join("")
+          : '<div class="muted">Noch keine archivierten Touren.</div>';
+      }
+
+      function renderAll() {
+        renderBoard();
+        renderStammdaten();
+        renderFahrzeuge();
+        renderFahrer();
+        renderKunden();
+        renderHandy();
+        renderArchiv();
+      }
+
+      function ensureDayRouteForKunde(day, kundeObj) {
+        var prefix = DAY_PREFIX[String(day)];
+        if (!prefix) return;
+        state.stammrouten = normalizeStammrouten(state.stammrouten);
+        var route = state.stammrouten.find(function (r) { return r.day === String(day); });
+        if (!route) {
+          route = {
+            id: "r_" + prefix + "01",
+            day: String(day),
+            nr: prefix + "01",
+            gebiet: DAY_NAMES[day] + " Standard",
+            maxRc: 40,
+            maxPal: 20,
+            fahrer: "",
+            stops: []
+          };
+          state.stammrouten.push(route);
+        }
+        var label = (kundeObj.nr ? "[" + kundeObj.nr + "] " : "") + kundeObj.name;
+        var exists = (route.stops || []).some(function (s) { return s.kunde === label; });
+        if (!exists) {
+          route.stops.push(normalizeStop({
+            kunde: label,
+            rcLiefer: toNum(kundeObj.rc),
+            palLiefer: toNum(kundeObj.pal)
+          }));
+        }
+      }
+
+      function generateDayPlan() {
+        if (isFahrerMode()) return;
+        var datum = document.getElementById("plan-datum").value || getTodayISO();
+        var day = document.getElementById("plan-tag").value || getDayFromISO(datum);
+        var prefix = DAY_PREFIX[day] || "11";
+        var matching = normalizeStammrouten(state.stammrouten).filter(function (r) {
+          return r.day === day || String(r.nr).indexOf(prefix) === 0;
+        });
+
+        state.touren = normalizeTouren(state.touren).filter(function (t) {
+          return !(t.status !== "archiviert" && t.datum === datum && t.day === day);
+        });
+
+        matching.forEach(function (r) {
+          state.touren.unshift({
+            id: "t_" + datum + "_" + r.nr + "_" + Math.random().toString(36).slice(2, 6),
+            nr: r.nr,
+            day: r.day,
+            gebiet: r.gebiet,
+            datum: datum,
+            fahrer: r.fahrer || "",
+            maxRc: r.maxRc,
+            maxPal: r.maxPal,
+            status: "aktiv",
+            erstelltAm: getNowStamp(),
+            beendetAm: "",
+            beendetVon: "",
+            stops: (r.stops || []).map(normalizeStop),
+            kundenSignaturen: {}
+          });
+        });
+
+        renderAll();
+        persistState();
+      }
+
+      function bindDragAndDrop() {
+        var dragPayload = null;
+
+        document.addEventListener("dragstart", function (e) {
+          var el = e.target.closest("[draggable='true']");
+          if (!el || isFahrerMode()) return;
+          var type = el.getAttribute("data-drag-type");
+          if (type === "driver") {
+            dragPayload = { type: "driver", driver: el.getAttribute("data-driver-label") };
+          } else if (type === "stop") {
+            dragPayload = {
+              type: "stop",
+              fromAbstell: el.getAttribute("data-from-abstell"),
+              fromTour: el.getAttribute("data-from-tour"),
+              fromStop: el.getAttribute("data-from-stop")
+            };
+          }
+        });
+
+        document.addEventListener("dragover", function (e) {
+          var zone = e.target.closest("[data-drop-tour], [data-drop-abstell], [data-drop-driver-tour]");
+          if (!zone || isFahrerMode()) return;
+          e.preventDefault();
+          zone.classList.add("drag-over");
+        });
+
+        document.addEventListener("dragleave", function (e) {
+          var zone = e.target.closest("[data-drop-tour], [data-drop-abstell], [data-drop-driver-tour]");
+          if (zone) zone.classList.remove("drag-over");
+        });
+
+        document.addEventListener("drop", function (e) {
+          var zone = e.target.closest("[data-drop-tour], [data-drop-abstell], [data-drop-driver-tour]");
+          if (!zone || !dragPayload || isFahrerMode()) return;
+          e.preventDefault();
+          zone.classList.remove("drag-over");
+
+          if (dragPayload.type === "driver") {
+            var targetTourId = zone.getAttribute("data-drop-driver-tour") || zone.getAttribute("data-drop-tour");
+            var t = state.touren.find(function (x) { return x.id === targetTourId; });
+            if (t) {
+              t.fahrer = dragPayload.driver;
+              renderAll();
+              persistState();
+            }
+            dragPayload = null;
+            return;
+          }
+
+          if (dragPayload.type === "stop") {
+            var movedStop = null;
+            if (dragPayload.fromAbstell !== null && dragPayload.fromAbstell !== undefined) {
+              var idxA = Number(dragPayload.fromAbstell);
+              movedStop = state.abstellfeld.splice(idxA, 1)[0];
+            } else if (dragPayload.fromTour) {
+              var srcTour = state.touren.find(function (x) { return x.id === dragPayload.fromTour; });
+              if (srcTour && Array.isArray(srcTour.stops)) {
+                movedStop = srcTour.stops.splice(Number(dragPayload.fromStop), 1)[0];
+              }
+            }
+            if (!movedStop) { dragPayload = null; return; }
+
+            if (zone.hasAttribute("data-drop-abstell")) {
+              state.abstellfeld.push(movedStop);
+            } else {
+              var dstId = zone.getAttribute("data-drop-tour");
+              var dstTour = state.touren.find(function (x) { return x.id === dstId; });
+              if (dstTour) {
+                dstTour.stops = dstTour.stops || [];
+                dstTour.stops.push(movedStop);
+              }
+            }
+            dragPayload = null;
+            renderAll();
+            persistState();
+          }
+        });
+      }
+
+      function bindEvents() {
+        document.querySelectorAll("nav button[data-tab]").forEach(function (btn) {
+          btn.addEventListener("click", function () { switchTab(btn.getAttribute("data-tab")); });
+        });
+
+        document.getElementById("plan-datum").addEventListener("change", function () {
+          document.getElementById("plan-tag").value = getDayFromISO(this.value);
+        });
+        document.getElementById("btn-generate-day").addEventListener("click", generateDayPlan);
+
+        document.getElementById("route-tag").addEventListener("change", function () {
+          var nrInput = document.getElementById("route-nr");
+          nrInput.value = enforceRouteNr(this.value, nrInput.value);
+        });
+
+        document.getElementById("btn-add-route").addEventListener("click", function () {
+          if (isFahrerMode()) return;
+          var day = document.getElementById("route-tag").value;
+          var nr = enforceRouteNr(day, document.getElementById("route-nr").value);
+          state.stammrouten = normalizeStammrouten(state.stammrouten);
+          state.stammrouten.push({
+            id: "r_" + Date.now(),
+            day: day,
+            nr: nr,
+            gebiet: document.getElementById("route-gebiet").value.trim(),
+            maxRc: Math.max(1, toNum(document.getElementById("route-max-rc").value) || 40),
+            maxPal: Math.max(1, toNum(document.getElementById("route-max-pal").value) || 20),
+            fahrer: document.getElementById("route-fahrer").value,
+            stops: []
+          });
+          document.getElementById("route-nr").value = "";
+          document.getElementById("route-gebiet").value = "";
+          renderAll();
+          persistState();
+        });
+
+        document.getElementById("btn-assign-kunde").addEventListener("click", function () {
+          if (isFahrerMode()) return;
+          var rId = document.getElementById("assign-route-id").value;
+          var kIdx = Number(document.getElementById("assign-kunde-idx").value);
+          var k = normalizeKunden(state.kunden)[kIdx];
+          var r = state.stammrouten.find(function (x) { return x.id === rId; });
+          if (!k || !r) return;
+          r.stops = r.stops || [];
+          r.stops.push(normalizeStop({
+            kunde: (k.nr ? "[" + k.nr + "] " : "") + k.name,
+            rcLiefer: toNum(document.getElementById("assign-rc").value),
+            palLiefer: toNum(document.getElementById("assign-pal").value)
+          }));
+          renderAll();
+          persistState();
+        });
+
+        document.getElementById("btn-add-fzg").addEventListener("click", function () {
+          if (isFahrerMode()) return;
+          var val = document.getElementById("fzg-name").value.trim();
+          if (!val) return;
+          state.fahrzeuge.push(val);
+          document.getElementById("fzg-name").value = "";
+          renderAll();
+          persistState();
+        });
+
+        document.getElementById("btn-add-fahrer").addEventListener("click", function () {
+          if (isFahrerMode()) return;
+          var name = document.getElementById("fahrer-name").value.trim();
+          if (!name) return;
+          state.fahrer = normalizeFahrer(state.fahrer);
+          state.fahrer.push({
+            persNr: document.getElementById("fahrer-persnr").value.trim(),
+            name: name,
+            tel: document.getElementById("fahrer-tel").value.trim(),
+            fs: document.getElementById("fahrer-fs").value.trim(),
+            status: document.getElementById("fahrer-status").value,
+            lkw: document.getElementById("fahrer-lkw").value.trim(),
+            c95: document.getElementById("fahrer-c95").value,
+            schicht: document.getElementById("fahrer-schicht").value.trim(),
+            notiz: document.getElementById("fahrer-notiz").value.trim()
+          });
+          document.getElementById("fahrer-name").value = "";
+          document.getElementById("fahrer-persnr").value = "";
+          renderAll();
+          persistState();
+        });
+
+        document.getElementById("btn-add-kunde").addEventListener("click", function () {
+          if (isFahrerMode()) return;
+          var name = document.getElementById("kunde-name").value.trim();
+          if (!name) return;
+          var tage = [];
+          document.querySelectorAll("#kunde-tage input[type='checkbox']:checked").forEach(function (cb) {
+            tage.push(cb.value);
+          });
+          var kundeObj = {
+            nr: document.getElementById("kunde-nr").value.trim(),
+            name: name,
+            adresse: document.getElementById("kunde-adresse").value.trim(),
+            lieferinfo: document.getElementById("kunde-lieferinfo").value.trim(),
+            rc: toNum(document.getElementById("kunde-rc").value),
+            pal: toNum(document.getElementById("kunde-pal").value),
+            tage: tage
+          };
+          state.kunden = normalizeKunden(state.kunden);
+          state.kunden.push(kundeObj);
+          tage.forEach(function (d) { ensureDayRouteForKunde(d, kundeObj); });
+          document.getElementById("kunde-name").value = "";
+          document.getElementById("kunde-nr").value = "";
+          document.querySelectorAll("#kunde-tage input[type='checkbox']").forEach(function (cb) { cb.checked = false; });
+          renderAll();
+          persistState();
+        });
+
+        document.addEventListener("click", function (e) {
+          var delRoute = e.target.closest("button[data-del-route]");
+          if (delRoute && !isFahrerMode()) {
+            var rid = delRoute.getAttribute("data-del-route");
+            state.stammrouten = state.stammrouten.filter(function (r) { return r.id !== rid; });
+            renderAll(); persistState(); return;
+          }
+          var delFahrer = e.target.closest("button[data-del-fahrer]");
+          if (delFahrer && !isFahrerMode()) {
+            state.fahrer.splice(Number(delFahrer.getAttribute("data-del-fahrer")), 1);
+            renderAll(); persistState(); return;
+          }
+          var delKunde = e.target.closest("button[data-del-kunde]");
+          if (delKunde && !isFahrerMode()) {
+            state.kunden.splice(Number(delKunde.getAttribute("data-del-kunde")), 1);
+            renderAll(); persistState(); return;
+          }
+          var stBtn = e.target.closest("button[data-set-status]");
+          if (stBtn) {
+            var tour = state.touren.find(function (x) { return x.id === stBtn.getAttribute("data-set-status"); });
+            var stop = tour && tour.stops && tour.stops[Number(stBtn.getAttribute("data-stop"))];
+            if (!stop) return;
+            var newSt = stBtn.getAttribute("data-status");
+            stop.status = newSt;
+            stop.statusZeit = getNowStamp();
+            stop.zugestelltVon = loggedInFahrer ? loggedInFahrer.name : "Disponent";
+            if (newSt === "Problem") {
+              var g = window.prompt("Grund für das Problem:", stop.problemGrund || "");
+              if (g !== null) stop.problemGrund = g.trim();
+            }
+            renderAll(); persistState(); return;
+          }
+          var finBtn = e.target.closest("button[data-finish-tour]");
+          if (finBtn) {
+            var t = state.touren.find(function (x) { return x.id === finBtn.getAttribute("data-finish-tour"); });
+            if (!t) return;
+            if (isFahrerMode() && !tourGehoertZuFahrer(t, loggedInFahrer)) return;
+            t.status = "archiviert";
+            t.beendetAm = getNowStamp();
+            t.beendetVon = loggedInFahrer ? loggedInFahrer.name : "Disponent";
+            renderAll(); persistState(); return;
+          }
+          var reBtn = e.target.closest("button[data-reopen-tour]");
+          if (reBtn && !isFahrerMode()) {
+            var tr = state.touren.find(function (x) { return x.id === reBtn.getAttribute("data-reopen-tour"); });
+            if (tr) { tr.status = "aktiv"; renderAll(); persistState(); }
+          }
+        });
+
+        document.getElementById("btn-fahrer-login").addEventListener("click", function () {
+          var inp = document.getElementById("login-persnr");
+          var persNr = (inp.value || "").trim();
+          var match = normalizeFahrer(state.fahrer).find(function (f) { return f.persNr === persNr; });
+          if (!match) {
+            document.getElementById("login-error").textContent = "Keine Fahrer-Anmeldung mit dieser Personalnummer gefunden.";
+            return;
+          }
+          document.getElementById("login-error").textContent = "";
+          loggedInFahrer = match;
+          saveSession(match.persNr);
+          inp.value = "";
+          switchTab("tab-handy");
+          renderHandy();
+        });
+
+        document.getElementById("btn-dispo-ansicht").addEventListener("click", function () {
+          loggedInFahrer = null;
+          saveSession("");
+          renderHandy();
+        });
+        document.getElementById("btn-fahrer-logout").addEventListener("click", function () {
+          loggedInFahrer = null;
+          saveSession("");
+          renderHandy();
+        });
+
+        var canvas = document.getElementById("sign-canvas");
+        var ctx = canvas.getContext("2d");
+        ctx.strokeStyle = "#111827";
+        ctx.lineWidth = 2.5;
+        ctx.lineCap = "round";
+
+        function pos(e) {
+          var r = canvas.getBoundingClientRect();
+          var s = e.touches && e.touches[0] ? e.touches[0] : e;
+          return { x: ((s.clientX - r.left) * canvas.width) / r.width, y: ((s.clientY - r.top) * canvas.height) / r.height };
+        }
+        canvas.addEventListener("mousedown", function (e) { drawing = true; var p = pos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); });
+        canvas.addEventListener("mousemove", function (e) { if (!drawing) return; var p = pos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); });
+        window.addEventListener("mouseup", function () { drawing = false; });
+        canvas.addEventListener("touchstart", function (e) { e.preventDefault(); drawing = true; var p = pos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); }, { passive: false });
+        canvas.addEventListener("touchmove", function (e) { e.preventDefault(); if (!drawing) return; var p = pos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); }, { passive: false });
+        window.addEventListener("touchend", function () { drawing = false; });
+
+        document.getElementById("handy-list").addEventListener("click", function (e) {
+          var btn = e.target.closest("button[data-sign]");
+          if (!btn) return;
+          activeSign = { tourId: btn.getAttribute("data-sign"), kunde: btn.getAttribute("data-skunde") };
+          document.getElementById("sign-title").textContent = "Unterschrift · " + activeSign.kunde;
+          document.getElementById("sign-klarschrift").value = "";
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          document.getElementById("sign-modal").classList.add("open");
+        });
+        document.getElementById("btn-clear-sign").addEventListener("click", function () { ctx.clearRect(0, 0, canvas.width, canvas.height); });
+        document.getElementById("btn-close-sign").addEventListener("click", function () { document.getElementById("sign-modal").classList.remove("open"); activeSign = null; });
+        document.getElementById("btn-save-sign").addEventListener("click", function () {
+          if (!activeSign) return;
+          var t = state.touren.find(function (x) { return x.id === activeSign.tourId; });
+          if (!t) return;
+          t.kundenSignaturen = t.kundenSignaturen || {};
+          t.kundenSignaturen[activeSign.kunde] = {
+            klarschrift: document.getElementById("sign-klarschrift").value.trim(),
+            bild: canvas.toDataURL("image/png"),
+            zeit: getNowStamp(),
+            zugestelltVon: loggedInFahrer ? loggedInFahrer.name : "Disponent"
+          };
+          document.getElementById("sign-modal").classList.remove("open");
+          activeSign = null;
+          renderAll();
+          persistState();
+        });
+
+        bindDragAndDrop();
+      }
+
+      function initFirebase() {
+        if (!window.firebase || !firebaseConfig.apiKey || !firebaseConfig.databaseURL) return;
+        try {
+          var app = firebase.apps.length ? firebase.app() : firebase.initializeApp(firebaseConfig);
+          dbRef = firebase.database(app).ref(DB_PATH);
+          dbRef.on("value", function (snap) {
+            var val = snap.val();
+            if (val && typeof val === "object") {
+              state.fahrzeuge = Array.isArray(val.fahrzeuge) ? val.fahrzeuge : state.fahrzeuge;
+              state.fahrer = normalizeFahrer(val.fahrer);
+              state.kunden = normalizeKunden(val.kunden);
+              state.stammrouten = normalizeStammrouten(val.stammrouten);
+              state.touren = normalizeTouren(val.touren);
+              state.abstellfeld = Array.isArray(val.abstellfeld) ? val.abstellfeld.map(normalizeStop) : [];
+              loadSession();
+              saveLocal();
+              renderAll();
+            }
+            setBadge("Live-Sync aktiv", "ok");
+          }, function () { setBadge("Lokal (Regeln prüfen)", "warn"); });
+        } catch (e) { setBadge("Lokal (localStorage)", "warn"); }
+      }
+
+      try {
+        var raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          var p = JSON.parse(raw);
+          state.fahrzeuge = Array.isArray(p.fahrzeuge) ? p.fahrzeuge : state.fahrzeuge;
+          state.fahrer = normalizeFahrer(p.fahrer);
+          state.kunden = normalizeKunden(p.kunden);
+          state.stammrouten = normalizeStammrouten(p.stammrouten || state.stammrouten);
+          state.touren = normalizeTouren(p.touren);
+          state.abstellfeld = Array.isArray(p.abstellfeld) ? p.abstellfeld.map(normalizeStop) : [];
+        }
+      } catch (e) {}
+
+      loadSession();
+      var today = getTodayISO();
+      document.getElementById("plan-datum").value = today;
+      document.getElementById("plan-tag").value = getDayFromISO(today);
+      document.getElementById("route-nr").value = enforceRouteNr("1", "1101");
+
+      setInterval(function () {
+        document.getElementById("live-clock").textContent = getNowStamp();
+      }, 1000);
+      document.getElementById("live-clock").textContent = getNowStamp();
+
+      bindEvents();
+      renderAll();
+      initFirebase();
+    })();
+  </script>
+</body>
+</html>
