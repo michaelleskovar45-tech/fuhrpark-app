@@ -165,13 +165,24 @@
     /* Mobile Helper */
     .driver-box { max-width: 540px; margin: 0 auto; }
     .driver-btn { width: 100%; padding: 14px; font-size: 1rem; margin-top: 8px; }
-    .hint { color: var(--muted); font-size: 0.85rem; }
+    .hint { color: var(--muted); font-size: 0.85rem; }#sync-status {
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      background: #e5e7eb;
+      color: #111827;
+    }
+    #sync-status.live {
+      background: #16a34a;
+      color: #ffffff;
+    }
   </style>
 </head>
 <body>
 
-<header>
+><header
   <div class="brand">🚚 Fuhrpark-Dispo</div>
+<span id="sync-status">Sync wird geprüft…</span>
   <nav>
     <button class="active" data-view="dispo">Dispo-Board</button>
     <button data-view="routen">Routen-Stammdaten</button>
