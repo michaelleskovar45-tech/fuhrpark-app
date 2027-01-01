@@ -3,1534 +3,1203 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Fuhrpark-Dispo v1.2</title>
-<linkrel="manifest" href="./manifest.webmanifest" />
-<meta name="theme-color" content="#1f2937" /> 
+  <title>Fuhrpark-Dispo</title>
   <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: Arial, sans-serif;
-      background: #111827;
-      color: #f9fafb;
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --panel-2: #273549;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --success: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --border: #334155;
+      --radius: 10px;
     }
-    body.fahrer-mode nav button:not([data-tab="tab-handy"]) {
-      display: none !important;
-    }
-    body.fahrer-mode .tab:not(#tab-handy) {
-      display: none !important;
-    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+    /* Navigation */
     header {
+      background: #0b1120;
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
       display: flex;
       flex-wrap: wrap;
+      align-items: center;
       justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      padding: 14px 18px;
-      background: #1f2937;
-      border-bottom: 1px solid #374151;
+      gap: 10px;
     }
-    .header-right {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    h1 { margin: 0; font-size: 18px; }
-    h2 { margin: 0 0 10px 0; font-size: 16px; }
-    .badge {
-      padding: 4px 9px;
-      border-radius: 6px;
-      font-size: 12px;
-      font-weight: bold;
-      background: #374151;
-      color: #e5e7eb;
-      display: inline-block;
-    }
-    .badge.ok { background: #065f46; color: #d1fae5; }
-    .badge.warn { background: #92400e; color: #fef3c7; }
-    .badge.err { background: #7f1d1d; color: #fecaca; }
-    .badge.info { background: #1e3a8a; color: #dbeafe; }
-    .clock-badge {
-      padding: 4px 10px;
-      border-radius: 6px;
-      font-size: 12px;
-      font-weight: bold;
-      background: #111827;
-      border: 1px solid #4b5563;
-      color: #e5e7eb;
-      font-variant-numeric: tabular-nums;
-    }
-    nav {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      padding: 12px 18px;
-      background: #161e2e;
-      border-bottom: 1px solid #374151;
-    }
-    button {
-      padding: 8px 12px;
-      border: 1px solid #4b5563;
-      border-radius: 6px;
-      background: #2563eb;
-      color: #fff;
+    .brand { font-weight: 800; font-size: 1.15rem; letter-spacing: 0.3px; }
+    nav { display: flex; flex-wrap: wrap; gap: 6px; }
+    nav button {
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 8px;
       cursor: pointer;
-      font-size: 14px;
+      font-weight: 600;
+      font-size: 0.9rem;
     }
-    button.secondary { background: #374151; }
-    button.ok { background: #059669; border-color: #047857; }
-    button.btn-sm { padding: 5px 9px; font-size: 12px; }
-    main { padding: 18px; max-width: 1280px; margin: 0 auto; }
-    .tab { display: none; }
-    .tab.active { display: block; }
+    nav button.active { background: var(--primary); border-color: var(--primary); }
+
+    main { max-width: 1280px; margin: 0 auto; padding: 16px; }
+    .view { display: none; }
+    .view.active { display: block; }
+
     .card {
-      background: #1f2937;
-      border: 1px solid #374151;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .card h2, .card h3 { margin-top: 0; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+
+    input, select, textarea {
+      background: #0f172a;
+      color: var(--text);
+      border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 14px;
-      margin-bottom: 14px;
+      padding: 9px 10px;
+      font-size: 0.92rem;
     }
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-    .kpi-box {
-      background: #111827;
-      border: 1px solid #374151;
-      border-radius: 6px;
-      padding: 10px;
-    }
-    .kpi-num { font-size: 20px; font-weight: bold; }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 10px;
-    }
-    label { display: block; font-size: 13px; color: #cbd5e1; margin-bottom: 4px; }
-    input, select {
-      width: 100%;
-      padding: 8px;
-      border-radius: 6px;
-      border: 1px solid #4b5563;
-      background: #111827;
-      color: #f9fafb;
-    }
-    .day-pills {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-top: 6px;
-    }
-    .day-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 10px;
-      border-radius: 6px;
-      background: #111827;
-      border: 1px solid #4b5563;
-      font-size: 13px;
+    input[type="number"] { width: 90px; }
+    button.btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 14px;
       cursor: pointer;
+      font-weight: 600;
     }
-    .day-pill input { width: auto; margin: 0; }
-    .board-layout {
-      display: grid;
-      grid-template-columns: 260px 1fr;
-      gap: 14px;
-      align-items: start;
+    button.btn:hover { background: var(--primary-hover); }
+    button.btn-success { background: var(--success); color: #052e16; }
+    button.btn-warn { background: var(--warn); color: #451a03; }
+    button.btn-danger { background: var(--danger); color: #fff; }
+    button.btn-ghost { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; }
+    tr.clickable:hover { background: var(--panel-2); cursor: pointer; }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
     }
-    @media (max-width: 900px) {
-      .board-layout { grid-template-columns: 1fr; }
-    }
-    .pool-box, .drop-zone {
-      background: #111827;
-      border: 1px dashed #4b5563;
+    .b-ok { background: rgba(34,197,94,0.2); color: #86efac; }
+    .b-warn { background: rgba(245,158,11,0.2); color: #fcd34d; }
+    .b-danger { background: rgba(239,68,68,0.2); color: #fca5a5; }
+    .b-info { background: rgba(59,130,246,0.2); color: #93c5fd; }
+
+    /* Drag & Drop */
+    .drag-chip {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 10px;
-      min-height: 110px;
-      transition: border-color 0.15s, background 0.15s;
-    }
-    .drag-over {
-      border-color: #38bdf8 !important;
-      background: #0f2942 !important;
-    }
-    .routes-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
-      gap: 12px;
-    }
-    .route-col {
-      background: #111827;
-      border: 1px solid #374151;
-      border-radius: 8px;
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .route-header {
-      border-bottom: 1px solid #374151;
-      padding-bottom: 8px;
-    }
-    .driver-drop {
-      margin-top: 6px;
-      padding: 7px 9px;
-      border-radius: 6px;
-      border: 1px dashed #60a5fa;
-      background: #172554;
-      font-size: 12px;
-      color: #dbeafe;
-    }
-    .draggable-chip, .stop-card {
-      padding: 8px 10px;
-      border-radius: 6px;
-      background: #1f2937;
-      border: 1px solid #4b5563;
-      margin-top: 6px;
+      padding: 8px 12px;
       cursor: grab;
-      font-size: 13px;
+      display: inline-flex;
+      flex-direction: column;
+      gap: 2px;
+      margin: 4px;
     }
-    .draggable-chip:active, .stop-card:active { cursor: grabbing; }
-    .tour-item, .handy-item {
-      border: 1px solid #374151;
-      border-radius: 6px;
+    .drag-chip.no-vehicle { border-color: var(--danger); opacity: 0.75; }
+    .drop-zone {
+      border: 2px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      margin-bottom: 12px;
+      background: rgba(15, 23, 42, 0.5);
+    }
+    .drop-zone.dragover { border-color: var(--primary); background: rgba(59,130,246,0.12); }
+
+    .cust-item {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
       padding: 10px;
-      margin-top: 8px;
-      background: #111827;
-    }
-    .kunde-row {
+      margin-bottom: 8px;
       display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-      padding: 10px;
-      margin-top: 8px;
-      border-radius: 6px;
-      background: #1f2937;
-      border: 1px solid #374151;
+      gap: 8px;
+      cursor: grab;
     }
-    .status-controls {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-      align-items: center;
-    }
-    .muted { color: #9ca3af; font-size: 12px; }
-    .err { color: #fca5a5; font-size: 13px; margin-top: 8px; }
-    .sign-preview {
-      display: block;
-      max-height: 54px;
-      margin-top: 6px;
-      background: #fff;
-      border-radius: 4px;
-      padding: 2px;
-    }
-    .modal {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.75);
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 50;
-    }
-    .modal.open { display: flex; }
-    .modal-box {
-      width: 100%;
-      max-width: 440px;
-      background: #1f2937;
-      border: 1px solid #4b5563;
+
+    /* Alert Box */
+    .alert {
+      padding: 10px 12px;
       border-radius: 8px;
-      padding: 16px;
+      margin-bottom: 10px;
+      font-weight: 600;
+      font-size: 0.9rem;
     }
-    canvas {
-      width: 100%;
-      height: 160px;
+    .alert-danger { background: rgba(239,68,68,0.2); border: 1px solid var(--danger); color: #fecaca; }
+    .alert-warn { background: rgba(245,158,11,0.2); border: 1px solid var(--warn); color: #fde68a; }
+    .alert-ok { background: rgba(34,197,94,0.2); border: 1px solid var(--success); color: #bbf7d0; }
+
+    /* Signature Canvas */
+    canvas.sig-pad {
       background: #ffffff;
-      border-radius: 6px;
+      border-radius: 8px;
       touch-action: none;
-      margin: 8px 0;
+      width: 100%;
+      max-width: 420px;
+      height: 150px;
+      border: 2px solid var(--border);
     }
+
+    /* Mobile Helper */
+    .driver-box { max-width: 540px; margin: 0 auto; }
+    .driver-btn { width: 100%; padding: 14px; font-size: 1rem; margin-top: 8px; }
+    .hint { color: var(--muted); font-size: 0.85rem; }
   </style>
 </head>
 <body>
-  <header>
-    <h1>Fuhrpark-Dispo v1.2</h1>
-    <div class="header-right">
-      <div id="live-clock" class="clock-badge">--.--.----, --:--:--</div>
-      <div id="sync-badge" class="badge warn">Lokal (localStorage)</div>
-    </div>
-  </header>
 
+<header>
+  <div class="brand">🚚 Fuhrpark-Dispo</div>
   <nav>
-    <button type="button" data-tab="tab-dispo">1. Dispo-Board</button>
-    <button type="button" class="secondary" data-tab="tab-fahrzeuge">2. Fahrzeuge</button>
-    <button type="button" class="secondary" data-tab="tab-fahrer">3. Fahrer</button>
-    <button type="button" class="secondary" data-tab="tab-kunden">4. Kunden</button>
-    <button type="button" class="secondary" data-tab="tab-handy">5. Fahrer-Handy</button>
-    <button type="button" class="secondary" data-tab="tab-archiv">6. Archiv</button>
-    <button type="button" class="secondary" data-tab="tab-routen">7. Routenstammdaten</button>
+    <button class="active" data-view="dispo">Dispo-Board</button>
+    <button data-view="routen">Routen-Stammdaten</button>
+    <button data-view="fahrzeuge">Fahrzeuge</button>
+    <button data-view="fahrer">Fahrer</button>
+    <button data-view="archiv">Archiv</button>
+    <button data-view="handy">Fahrer-App (Handy)</button>
   </nav>
+</header>
 
-  <main>
-    <section id="tab-dispo" class="tab active">
+<main>
+  <!-- ==================== DISPO BOARD ==================== -->
+  <section id="view-dispo" class="view active">
+    <div class="card">
+      <h2>Dispo-Board</h2>
+      <div class="row">
+        <label>Lieferdatum: <input type="date" id="dispo-date" /></label>
+        <button class="btn" id="btn-load-day">Tag laden / aus Stammdaten anlegen</button>
+      </div>
+      <p class="hint">Fahrer per Drag &amp; Drop auf eine Tour ziehen (nur möglich, wenn ein Fahrzeug verknüpft ist). Doppelklick auf eine Tour öffnet die Kunden &amp; RC/PAL-Eingabe inkl. Split-Ansicht zum Verschieben.</p>
+      <div id="dispo-driver-pool" style="margin-top:10px;"></div>
+    </div>
+
+    <div id="dispo-tours-list"></div>
+
+    <!-- Split-Ansicht nach Doppelklick -->
+    <div id="dispo-split-container" style="display:none;">
       <div class="card">
-        <h2>Tagesplan laden &amp; Auslastung (Drag &amp; Drop)</h2>
-        <div class="grid" style="align-items:end;">
-          <div>
-            <label for="plan-datum">Einsatzdatum</label>
-            <input id="plan-datum" type="date" />
-          </div>
-          <div>
-            <label for="plan-tag">Wochentag (Routen-Präfix)</label>
-            <select id="plan-tag">
-              <option value="1">Montag (11xx)</option>
-              <option value="2">Dienstag (21xx)</option>
-              <option value="3">Mittwoch (31xx)</option>
-              <option value="4">Donnerstag (41xx)</option>
-              <option value="5">Freitag (51xx)</option>
-              <option value="6">Samstag (61xx)</option>
-            </select>
-          </div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button type="button" class="ok" id="btn-generate-day">Tagesplan aus Stammrouten erzeugen</button>
-          </div>
+        <div class="row" style="justify-content:space-between;">
+          <h3 id="split-main-title">Tour</h3>
+          <button class="btn btn-ghost" onclick="closeSplit()">Schließen</button>
         </div>
-        <div id="dispo-kpis" class="kpi-grid" style="margin-top:12px;"></div>
-      </div>
-
-      <div class="board-layout">
-        <div>
-          <div class="card">
-            <h2>Abstellfeld (Überhang)</h2>
-            <div class="muted">Kunden bei Überladung hier ablegen oder direkt in eine andere Route ziehen.</div>
-            <div id="abstellfeld-zone" class="drop-zone" data-drop-abstell="1" style="margin-top:8px;"></div>
-          </div>
-
-          <div class="card">
-            <h2>Fahrer (auf Route ziehen)</h2>
-            <div id="fahrer-pool" class="pool-box"></div>
-          </div>
-        </div>
-
-        <div class="card">
-          <h2>Aktive Tagesrouten</h2>
-          <div id="dispo-board-routes" class="routes-grid"></div>
-        </div>
-      </div>
-    </section>
-
-    <section id="tab-fahrzeuge" class="tab">
-      <div class="card">
-        <h2>Fahrzeug hinzufügen</h2>
-        <div class="grid">
-          <div>
-            <label for="fzg-name">Name / Kennzeichen</label>
-            <input id="fzg-name" placeholder="z. B. G-123AB · LKW 1" />
-          </div>
-        </div>
-        <div style="margin-top:10px;">
-          <button type="button" id="btn-add-fzg">Speichern</button>
-        </div>
-      </div>
-      <div class="card">
-        <h2>Fahrzeugliste</h2>
-        <div id="fzg-list"></div>
-      </div>
-    </section>
-
-    <section id="tab-fahrer" class="tab">
-      <div class="card">
-        <h2>Fahrer hinzufügen</h2>
-        <div class="grid">
-          <div>
-            <label for="fahrer-persnr">Personalnummer (Login)</label>
-            <input id="fahrer-persnr" placeholder="z. B. 1" />
-          </div>
-          <div>
-            <label for="fahrer-name">Name</label>
-            <input id="fahrer-name" placeholder="z. B. Max Mustermann" />
-          </div>
-          <div>
-            <label for="fahrer-tel">Telefonnummer</label>
-            <input id="fahrer-tel" placeholder="z. B. 0664 1234567" />
-          </div>
-          <div>
-            <label for="fahrer-fs">Führerscheinklassen</label>
-            <input id="fahrer-fs" placeholder="z. B. C, CE, C95" />
-          </div>
-          <div>
-            <label for="fahrer-status">Status</label>
-            <select id="fahrer-status">
-              <option value="Verfügbar">Verfügbar</option>
-              <option value="Im Einsatz">Im Einsatz</option>
-              <option value="Urlaub">Urlaub</option>
-              <option value="Krank">Krank</option>
-            </select>
-          </div>
-          <div>
-            <label for="fahrer-lkw">Stamm-LKW</label>
-            <input id="fahrer-lkw" placeholder="z. B. G-123AB" />
-          </div>
-          <div>
-            <label for="fahrer-c95">C95 gültig bis</label>
-            <input id="fahrer-c95" type="date" />
-          </div>
-          <div>
-            <label for="fahrer-schicht">Schicht</label>
-            <input id="fahrer-schicht" placeholder="z. B. Tag / Regio" />
-          </div>
-          <div>
-            <label for="fahrer-notiz">Dispo-Notiz</label>
-            <input id="fahrer-notiz" placeholder="z. B. Hebebühne" />
-          </div>
-        </div>
-        <div style="margin-top:10px;">
-          <button type="button" id="btn-add-fahrer">Speichern</button>
-        </div>
-      </div>
-      <div class="card">
-        <h2>Fahrerliste</h2>
-        <div id="fahrer-list"></div>
-      </div>
-    </section>
-
-    <section id="tab-kunden" class="tab">
-      <div class="card">
-        <h2>Kunde hinzufügen (inkl. Liefertage &amp; Standard-RC/PAL)</h2>
-        <div class="grid">
-          <div>
-            <label for="kunde-nr">Kundennummer</label>
-            <input id="kunde-nr" placeholder="z. B. K-01" />
-          </div>
-          <div>
-            <label for="kunde-name">Kundenname</label>
-            <input id="kunde-name" placeholder="z. B. Kunde 1" />
-          </div>
-          <div>
-            <label for="kunde-adresse">Adresse</label>
-            <input id="kunde-adresse" placeholder="z. B. Griesgasse 12, 8020 Graz" />
-          </div>
-          <div>
-            <label for="kunde-lieferinfo">Lieferinfo</label>
-            <input id="kunde-lieferinfo" placeholder="z. B. Rampe Tor 2, Hubwagen" />
-          </div>
-          <div>
-            <label for="kunde-rc">Standard RC Liefer</label>
-            <input id="kunde-rc" type="number" min="0" value="0" />
-          </div>
-          <div>
-            <label for="kunde-pal">Standard PAL Liefer</label>
-            <input id="kunde-pal" type="number" min="0" value="0" />
-          </div>
-        </div>
-        <div style="margin-top:10px;">
-          <label>Liefertage (erzeugt automatisch Einträge auf 11xx / 21xx / 31xx / 41xx / 51xx / 61xx)</label>
-          <div id="kunde-tage" class="day-pills">
-            <label class="day-pill"><input type="checkbox" value="1" /> Mo (11xx)</label>
-            <label class="day-pill"><input type="checkbox" value="2" /> Di (21xx)</label>
-            <label class="day-pill"><input type="checkbox" value="3" /> Mi (31xx)</label>
-            <label class="day-pill"><input type="checkbox" value="4" /> Do (41xx)</label>
-            <label class="day-pill"><input type="checkbox" value="5" /> Fr (51xx)</label>
-            <label class="day-pill"><input type="checkbox" value="6" /> Sa (61xx)</label>
-          </div>
-        </div>
-        <div style="margin-top:10px;">
-          <button type="button" id="btn-add-kunde">Speichern &amp; in Tagesrouten hinterlegen</button>
-        </div>
-      </div>
-      <div class="card">
-        <h2>Kundenliste</h2>
-        <div id="kunde-list"></div>
-      </div>
-    </section>
-
-    <section id="tab-handy" class="tab">
-      <div class="card" id="handy-login-card">
-        <h2>Fahrer-Login</h2>
-        <div class="grid">
-          <div>
-            <label for="login-persnr">Personalnummer</label>
-            <input id="login-persnr" type="password" placeholder="z. B. 1" autocomplete="off" />
-          </div>
-        </div>
-        <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
-          <button type="button" id="btn-fahrer-login">Anmelden</button>
-          <button type="button" class="secondary" id="btn-dispo-ansicht">Dispo-Gesamtansicht</button>
-        </div>
-        <div id="login-error" class="err"></div>
-      </div>
-
-      <div class="card" id="handy-session-bar" style="display:none;">
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-          <div id="handy-session-info"></div>
-          <button type="button" class="secondary btn-sm" id="btn-fahrer-logout">Abmelden</button>
-        </div>
+        <div id="split-main-warnings"></div>
+        <div id="split-main-customers"></div>
       </div>
 
       <div class="card">
-        <h2>Fahrer-Ansicht (aktive Touren)</h2>
-        <div id="handy-list"></div>
-      </div>
-    </section>
-
-    <section id="tab-archiv" class="tab">
-      <div class="card">
-        <h2>Archiv (beendete Touren &amp; Zustellnachweise)</h2>
-        <div id="archiv-list"></div>
-      </div>
-    </section>
-
-    <section id="tab-routen" class="tab">
-      <div class="card">
-        <h2>Fixe Routenstammdaten anlegen</h2>
-        <div class="grid">
-          <div>
-            <label for="route-tag">Wochentag (Präfix)</label>
-            <select id="route-tag">
-              <option value="1">Montag (11xx)</option>
-              <option value="2">Dienstag (21xx)</option>
-              <option value="3">Mittwoch (31xx)</option>
-              <option value="4">Donnerstag (41xx)</option>
-              <option value="5">Freitag (51xx)</option>
-              <option value="6">Samstag (61xx)</option>
-            </select>
-          </div>
-          <div>
-            <label for="route-nr">Routen-Nummer (z. B. 1101, 5101)</label>
-            <input id="route-nr" placeholder="wird automatisch auf Präfix angepasst" />
-          </div>
-          <div>
-            <label for="route-gebiet">Gebiet / Bezeichnung</label>
-            <input id="route-gebiet" placeholder="z. B. Graz Nord" />
-          </div>
-          <div>
-            <label for="route-max-rc">Max. Kapazität RC</label>
-            <input id="route-max-rc" type="number" min="1" value="40" />
-          </div>
-          <div>
-            <label for="route-max-pal">Max. Kapazität PAL</label>
-            <input id="route-max-pal" type="number" min="1" value="20" />
-          </div>
-          <div>
-            <label for="route-fahrer">Standard-Fahrer (optional)</label>
-            <select id="route-fahrer"></select>
-          </div>
+        <h3>Kunden verschieben (Zieltour öffnen)</h3>
+        <div class="row">
+          <input type="text" id="target-tour-nr" placeholder="Tour-Nr (z. B. 1103)" />
+          <input type="date" id="target-tour-date" />
+          <button class="btn" id="btn-open-target">Zieltour öffnen</button>
         </div>
-        <div style="margin-top:10px;">
-          <button type="button" id="btn-add-route">Stammroute speichern</button>
+        <div id="split-target-wrap" style="display:none; margin-top:12px;">
+          <h4 id="split-target-title"></h4>
+          <div id="split-target-warnings"></div>
+          <div id="split-target-customers" class="drop-zone" data-target="true"></div>
         </div>
-      </div>
-
-      <div class="card">
-        <h2>Stammkunden einer Route zuordnen</h2>
-        <div class="grid">
-          <div>
-            <label for="assign-route-id">Route</label>
-            <select id="assign-route-id"></select>
-          </div>
-          <div>
-            <label for="assign-kunde-idx">Kunde</label>
-            <select id="assign-kunde-idx"></select>
-          </div>
-          <div>
-            <label for="assign-rc">RC Liefer</label>
-            <input id="assign-rc" type="number" min="0" value="4" />
-          </div>
-          <div>
-            <label for="assign-pal">PAL Liefer</label>
-            <input id="assign-pal" type="number" min="0" value="2" />
-          </div>
-        </div>
-        <div style="margin-top:10px;">
-          <button type="button" class="ok" id="btn-assign-kunde">Kunde auf Route hinterlegen</button>
-        </div>
-      </div>
-
-      <div class="card">
-        <h2>Angelegte Routenstammdaten (11xx – 61xx)</h2>
-        <div id="route-master-list"></div>
-      </div>
-    </section>
-  </main>
-
-  <div id="sign-modal" class="modal">
-    <div class="modal-box">
-      <h3 id="sign-title" style="margin:0 0 8px 0;">Unterschrift</h3>
-      <label for="sign-klarschrift">Klarschrift / Name (Übernehmer)</label>
-      <input id="sign-klarschrift" placeholder="Vor- und Nachname" />
-      <canvas id="sign-canvas" width="400" height="160"></canvas>
-      <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <button type="button" class="secondary" id="btn-clear-sign">Löschen</button>
-        <button type="button" class="ok" id="btn-save-sign">Übernehmen</button>
-        <button type="button" class="secondary" id="btn-close-sign">Abbrechen</button>
       </div>
     </div>
-  </div>
+  </section>
+
+  <!-- ==================== ROUTEN-STAMMDATEN ==================== -->
+  <section id="view-routen" class="view">
+    <div class="card">
+      <h2>Routen-Stammdaten</h2>
+      <div class="row">
+        <input type="text" id="r-nr" placeholder="Tournummer (z. B. 1101)" />
+        <input type="text" id="r-name" placeholder="Tourname (z. B. Graz Nord)" />
+        <input type="text" id="r-abstell" placeholder="Abstellfeld (z. B. Tor 4 / Feld B)" />
+        <button class="btn" id="btn-add-route">Route anlegen</button>
+      </div>
+      <p class="hint">Doppelklick auf eine Route öffnet die zugehörigen Kunden/Stopps.</p>
+      <table>
+        <thead>
+          <tr><th>Tour-Nr</th><th>Tourname</th><th>Abstellfeld</th><th>Stopps</th><th>Aktion</th></tr>
+        </thead>
+        <tbody id="routes-table"></tbody>
+      </table>
+    </div>
+
+    <div class="card" id="route-customers-card" style="display:none;">
+      <div class="row" style="justify-content:space-between;">
+        <h3 id="rc-title">Kunden der Route</h3>
+        <button class="btn btn-ghost" onclick="document.getElementById('route-customers-card').style.display='none'">Schließen</button>
+      </div>
+      <div class="row">
+        <input type="number" id="c-pos" placeholder="Pos." min="1" />
+        <input type="text" id="c-kdnr" placeholder="Kundennr." />
+        <input type="text" id="c-name" placeholder="Kundenname" />
+        <input type="text" id="c-adr" placeholder="Adresse" />
+        <input type="text" id="c-info" placeholder="Info für Fahrer" />
+        <button class="btn" id="btn-add-cust">Kunde hinzufügen</button>
+      </div>
+      <table>
+        <thead>
+          <tr><th>Pos.</th><th>KdNr</th><th>Name</th><th>Adresse</th><th>Info (Fahrer)</th><th>Aktion</th></tr>
+        </thead>
+        <tbody id="route-customers-table"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ==================== FAHRZEUGE ==================== -->
+  <section id="view-fahrzeuge" class="view">
+    <div class="card">
+      <h2>Fahrzeuge (Stammdaten)</h2>
+      <div class="row">
+        <input type="text" id="v-plate" placeholder="Kennzeichen (z. B. G-123 AB)" />
+        <input type="text" id="v-brand" placeholder="Fabrikat / Modell" />
+        <input type="number" id="v-cap" placeholder="Kapazität RC" min="1" />
+        <button class="btn" id="btn-add-vehicle">Fahrzeug speichern</button>
+      </div>
+      <table>
+        <thead>
+          <tr><th>Kennzeichen</th><th>Fabrikat / Modell</th><th>Ladekapazität (RC)</th><th>Aktion</th></tr>
+        </thead>
+        <tbody id="vehicles-table"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ==================== FAHRER ==================== -->
+  <section id="view-fahrer" class="view">
+    <div class="card">
+      <h2>Fahrer (Stammdaten)</h2>
+      <div class="row">
+        <input type="text" id="d-pnr" placeholder="Personalnummer" />
+        <input type="text" id="d-name" placeholder="Name" />
+        <select id="d-vehicle">
+          <option value="">-- Fahrzeug wählen --</option>
+        </select>
+        <button class="btn" id="btn-add-driver">Fahrer speichern</button>
+      </div>
+      <p class="hint">Hinweis: Ein Fahrer ohne verknüpftes Fahrzeug kann im Dispo-Board nicht eingesetzt werden.</p>
+      <table>
+        <thead>
+          <tr><th>Personalnr.</th><th>Name</th><th>Fahrzeug</th><th>Aktion</th></tr>
+        </thead>
+        <tbody id="drivers-table"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ==================== ARCHIV ==================== -->
+  <section id="view-archiv" class="view">
+    <div class="card">
+      <h2>Archiv (Nachvollziehbarkeit)</h2>
+      <div class="row">
+        <input type="date" id="arch-date" />
+        <input type="text" id="arch-kdnr" placeholder="Kundennummer" />
+        <button class="btn" id="btn-search-arch">Suchen</button>
+      </div>
+      <div id="arch-results"></div>
+    </div>
+  </section>
+
+  <!-- ==================== FAHRER-APP (HANDY) ==================== -->
+  <section id="view-handy" class="view">
+    <div class="driver-box">
+      <!-- Login -->
+      <div class="card" id="drv-login-card">
+        <h2>Fahrer-Anmeldung</h2>
+        <div class="row">
+          <input type="text" id="drv-login-pnr" placeholder="Personalnummer eingeben" style="flex:1;" />
+          <button class="btn" id="btn-drv-login">Anmelden</button>
+        </div>
+        <div id="drv-login-msg"></div>
+      </div>
+
+      <!-- Aktive Ansicht -->
+      <div id="drv-app-wrap" style="display:none;">
+        <div class="row" style="justify-content:space-between;">
+          <strong id="drv-header-name"></strong>
+          <button class="btn btn-ghost" id="btn-drv-logout">Abmelden</button>
+        </div>
+        <div id="drv-stage-area"></div>
+      </div>
+    </div>
+  </section>
+</main>
 
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-  <script>
-    (function () {
-      var STORAGE_KEY = "fuhrpark_dispo_state_v1_2";
-      var SESSION_KEY = "fuhrpark_dispo_fahrer_session_v1";
-      var DB_PATH = "fuhrpark_dispo/v1_2";
-
-      var DAY_PREFIX = {
-        "1": "11",
-        "2": "21",
-        "3": "31",
-        "4": "41",
-        "5": "51",
-        "6": "61"
-      };
-      var DAY_NAMES = {
-        "1": "Montag",
-        "2": "Dienstag",
-        "3": "Mittwoch",
-        "4": "Donnerstag",
-        "5": "Freitag",
-        "6": "Samstag"
-      };
-
-      var firebaseConfig = {
-        apiKey: "AIzaSyCdZKm7CZ78VircAmg5gTHnXHykNuDbzlo",
-        authDomain: "fuhrpark-dispo.firebaseapp.com",
-        databaseURL: "https://fuhrpark-dispo-default-rtdb.europe-west1.firebasedatabase.app",
-        projectId: "fuhrpark-dispo",
-        storageBucket: "fuhrpark-dispo.appspot.com",
-        appId: ""
-      };
-
-      var state = {
-        fahrzeuge: ["LKW 1 · Graz", "Sprinter 2 · Seiersberg"],
-        fahrer: [],
-        kunden: [],
-        stammrouten: [
-          { id: "r_1101", day: "1", nr: "1101", gebiet: "Graz Nord", maxRc: 40, maxPal: 20, fahrer: "", stops: [] },
-          { id: "r_1102", day: "1", nr: "1102", gebiet: "Graz Süd", maxRc: 40, maxPal: 20, fahrer: "", stops: [] },
-          { id: "r_2101", day: "2", nr: "2101", gebiet: "Graz Nord", maxRc: 40, maxPal: 20, fahrer: "", stops: [] },
-          { id: "r_3101", day: "3", nr: "3101", gebiet: "Graz Nord", maxRc: 40, maxPal: 20, fahrer: "", stops: [] },
-          { id: "r_4101", day: "4", nr: "4101", gebiet: "Graz Nord", maxRc: 40, maxPal: 20, fahrer: "", stops: [] },
-          { id: "r_5101", day: "5", nr: "5101", gebiet: "Graz Nord", maxRc: 40, maxPal: 20, fahrer: "", stops: [] },
-          { id: "r_6101", day: "6", nr: "6101", gebiet: "Graz Nord", maxRc: 40, maxPal: 20, fahrer: "", stops: [] }
-        ],
-        touren: [],
-        abstellfeld: []
-      };
-
-      var loggedInFahrer = null;
-      var activeTabId = "tab-dispo";
-      var dbRef = null;
-      var activeSign = null;
-      var drawing = false;
-
-      function isFahrerMode() {
-        return Boolean(loggedInFahrer);
-      }
-
-      function esc(val) {
-        return String(val == null ? "" : val)
-          .replace(/&/g, "&amp;")
-          .replace(/</g, "&lt;")
-          .replace(/>/g, "&gt;")
-          .replace(/"/g, "&quot;")
-          .replace(/'/g, "&#39;");
-      }
-
-      function toNum(v) {
-        var n = Number(v);
-        return Number.isFinite(n) && n >= 0 ? Math.floor(n) : 0;
-      }
-
-      function getNowStamp() {
-        return new Date().toLocaleString("de-AT", {
-          day: "2-digit", month: "2-digit", year: "numeric",
-          hour: "2-digit", minute: "2-digit", second: "2-digit"
-        });
-      }
-
-      function getTodayISO() {
-        var d = new Date();
-        return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
-      }
-
-      function getDayFromISO(iso) {
-        var parts = (iso || "").split("-");
-        if (parts.length !== 3) return "1";
-        var dt = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
-        var wd = dt.getDay();
-        if (wd === 0) return "1";
-        return String(wd);
-      }
-
-      function enforceRouteNr(day, rawNr) {
-        var prefix = DAY_PREFIX[String(day)] || "11";
-        var digits = String(rawNr || "").replace(/\D/g, "");
-        if (!digits) return prefix + "01";
-        if (digits.indexOf(prefix) === 0 && digits.length >= 4) return digits.slice(0, 4);
-        var suffix = digits.slice(-2).padStart(2, "0");
-        return prefix + suffix;
-      }
-
-      function setBadge(text, cls) {
-        var el = document.getElementById("sync-badge");
-        el.textContent = text;
-        el.className = "badge " + (cls || "");
-      }
-
-      function statusBadgeClass(status) {
-        if (status === "Entladen") return "ok";
-        if (status === "Problem") return "err";
-        return "info";
-      }
-
-      function saveLocal() {
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        } catch (e) {}
-      }
-
-      function persistState() {
-        saveLocal();
-        if (dbRef) {
-          dbRef.set(state).catch(function () { setBadge("Sync-Fehler", "warn"); });
-        }
-      }
-
-      function normalizeFahrer(list) {
-        if (!Array.isArray(list)) return [];
-        return list.map(function (f) {
-          if (!f || typeof f !== "object") return null;
-          return {
-            persNr: String(f.persNr || "").trim(),
-            name: f.name || "",
-            tel: f.tel || "",
-            fs: f.fs || "",
-            status: f.status || "Verfügbar",
-            lkw: f.lkw || "",
-            c95: f.c95 || "",
-            schicht: f.schicht || "",
-            notiz: f.notiz || ""
-          };
-        }).filter(function (f) { return f && f.name; });
-      }
-
-      function normalizeKunden(list) {
-        if (!Array.isArray(list)) return [];
-        return list.map(function (k) {
-          if (!k || typeof k !== "object") return null;
-          return {
-            nr: k.nr || "",
-            name: k.name || "",
-            adresse: k.adresse || "",
-            lieferinfo: k.lieferinfo || "",
-            rc: toNum(k.rc),
-            pal: toNum(k.pal),
-            tage: Array.isArray(k.tage) ? k.tage.map(String) : []
-          };
-        }).filter(function (k) { return k && k.name; });
-      }
-
-      function normalizeStop(s) {
-        return {
-          kunde: s.kunde || "",
-          status: (s.status === "Entladen" || s.status === "Problem") ? s.status : "Beladen",
-          rcLiefer: toNum(s.rcLiefer),
-          palLiefer: toNum(s.palLiefer),
-          rcRetour: toNum(s.rcRetour),
-          palRetour: toNum(s.palRetour),
-          problemGrund: s.problemGrund || "",
-          statusZeit: s.statusZeit || "",
-          zugestelltVon: s.zugestelltVon || ""
-        };
-      }
-
-      function normalizeStammrouten(list) {
-        if (!Array.isArray(list)) return [];
-        return list.map(function (r) {
-          var day = DAY_PREFIX[String(r.day)] ? String(r.day) : "1";
-          return {
-            id: r.id || ("r_" + Math.random().toString(36).slice(2)),
-            day: day,
-            nr: enforceRouteNr(day, r.nr),
-            gebiet: r.gebiet || "",
-            maxRc: Math.max(1, toNum(r.maxRc) || 40),
-            maxPal: Math.max(1, toNum(r.maxPal) || 20),
-            fahrer: r.fahrer || "",
-            stops: Array.isArray(r.stops) ? r.stops.map(normalizeStop) : []
-          };
-        });
-      }
-
-      function normalizeTouren(list) {
-        if (!Array.isArray(list)) return [];
-        return list.map(function (t) {
-          var stops = Array.isArray(t.stops) ? t.stops.map(normalizeStop) : [];
-          return {
-            id: t.id || ("t_" + Math.random().toString(36).slice(2)),
-            nr: t.nr || "",
-            day: String(t.day || "1"),
-            gebiet: t.gebiet || "",
-            datum: t.datum || "",
-            fahrer: t.fahrer || "",
-            maxRc: Math.max(1, toNum(t.maxRc) || 40),
-            maxPal: Math.max(1, toNum(t.maxPal) || 20),
-            status: t.status === "archiviert" ? "archiviert" : "aktiv",
-            erstelltAm: t.erstelltAm || "",
-            beendetAm: t.beendetAm || "",
-            beendetVon: t.beendetVon || "",
-            stops: stops,
-            kundenSignaturen: t.kundenSignaturen && typeof t.kundenSignaturen === "object" ? t.kundenSignaturen : {}
-          };
-        });
-      }
-
-      function loadSession() {
-        try {
-          var persNr = sessionStorage.getItem(SESSION_KEY);
-          if (!persNr) return;
-          var match = normalizeFahrer(state.fahrer).find(function (f) {
-            return String(f.persNr || "").trim() === String(persNr).trim();
-          });
-          loggedInFahrer = match || null;
-        } catch (e) { loggedInFahrer = null; }
-      }
-
-      function saveSession(persNr) {
-        try {
-          if (persNr) sessionStorage.setItem(SESSION_KEY, persNr);
-          else sessionStorage.removeItem(SESSION_KEY);
-        } catch (e) {}
-      }
-
-      function applyRoleNavigation() {
-        var fahrerAktiv = isFahrerMode();
-        document.body.classList.toggle("fahrer-mode", fahrerAktiv);
-        if (fahrerAktiv) activeTabId = "tab-handy";
-        document.querySelectorAll("nav button[data-tab]").forEach(function (btn) {
-          var tab = btn.getAttribute("data-tab");
-          var allowed = !fahrerAktiv || tab === "tab-handy";
-          btn.style.display = allowed ? "" : "none";
-          btn.disabled = !allowed;
-          btn.classList.toggle("secondary", tab !== activeTabId);
-        });
-        document.querySelectorAll(".tab").forEach(function (el) {
-          el.classList.toggle("active", el.id === activeTabId);
-        });
-      }
-
-      function switchTab(tabId) {
-        if (isFahrerMode() && tabId !== "tab-handy") {
-          activeTabId = "tab-handy";
-          applyRoleNavigation();
-          return;
-        }
-        activeTabId = tabId;
-        applyRoleNavigation();
-      }
-
-      function getAktiveTouren() {
-        return normalizeTouren(state.touren).filter(function (t) { return t.status !== "archiviert"; });
-      }
-
-      function getArchivTouren() {
-        return normalizeTouren(state.touren).filter(function (t) { return t.status === "archiviert"; });
-      }
-
-      function calcTourLoad(tour) {
-        var rc = 0, pal = 0;
-        (tour.stops || []).forEach(function (s) {
-          rc += toNum(s.rcLiefer);
-          pal += toNum(s.palLiefer);
-        });
-        return { rc: rc, pal: pal };
-      }
-
-      function loadBadge(load, tour) {
-        var rcPct = (load.rc / Math.max(1, tour.maxRc || 40)) * 100;
-        var palPct = (load.pal / Math.max(1, tour.maxPal || 20)) * 100;
-        var pct = Math.max(rcPct, palPct);
-        if (pct > 100) return '<span class="badge err">Überladen (' + load.rc + '/' + tour.maxRc + ' RC · ' + load.pal + '/' + tour.maxPal + ' PAL)</span>';
-        if (pct >= 85) return '<span class="badge warn">Voll (' + load.rc + '/' + tour.maxRc + ' RC · ' + load.pal + '/' + tour.maxPal + ' PAL)</span>';
-        return '<span class="badge ok">' + load.rc + '/' + tour.maxRc + ' RC · ' + load.pal + '/' + tour.maxPal + ' PAL</span>';
-      }
-
-      function renderBoard() {
-        var aktive = getAktiveTouren();
-        var abstell = Array.isArray(state.abstellfeld) ? state.abstellfeld.map(normalizeStop) : [];
-        var totalRc = 0, totalPal = 0, overCount = 0;
-
-        aktive.forEach(function (t) {
-          var l = calcTourLoad(t);
-          totalRc += l.rc;
-          totalPal += l.pal;
-          if (l.rc > (t.maxRc || 40) || l.pal > (t.maxPal || 20)) overCount++;
-        });
-
-        document.getElementById("dispo-kpis").innerHTML =
-          '<div class="kpi-box"><div class="muted">Aktive Routen</div><div class="kpi-num">' + aktive.length + '</div></div>' +
-          '<div class="kpi-box"><div class="muted">Abstellfeld</div><div class="kpi-num">' + abstell.length + '</div></div>' +
-          '<div class="kpi-box"><div class="muted">Überladene Routen</div><div class="kpi-num">' + overCount + '</div></div>' +
-          '<div class="kpi-box"><div class="muted">Gesamt RC / PAL</div><div class="kpi-num">' + totalRc + ' / ' + totalPal + '</div></div>';
-
-        var abstellEl = document.getElementById("abstellfeld-zone");
-        abstellEl.innerHTML = abstell.length
-          ? abstell.map(function (s, idx) {
-              return '<div class="stop-card" draggable="true" data-drag-type="stop" data-from-abstell="' + idx + '">' +
-                '<div><strong>' + esc(s.kunde) + '</strong></div>' +
-                '<div class="muted">' + toNum(s.rcLiefer) + ' RC · ' + toNum(s.palLiefer) + ' PAL</div>' +
-              '</div>';
-            }).join("")
-          : '<div class="muted">Leer – Kunden hier ablegen.</div>';
-
-        var fahrerPool = document.getElementById("fahrer-pool");
-        var fahrerList = normalizeFahrer(state.fahrer);
-        fahrerPool.innerHTML = fahrerList.length
-          ? fahrerList.map(function (f) {
-              var label = (f.persNr ? "[" + f.persNr + "] " : "") + f.name;
-              return '<div class="draggable-chip" draggable="true" data-drag-type="driver" data-driver-label="' + esc(f.name + (f.persNr ? " [" + f.persNr + "]" : "")) + '">' +
-                '<strong>' + esc(label) + '</strong>' +
-                (f.lkw ? '<div class="muted">' + esc(f.lkw) + '</div>' : '') +
-              '</div>';
-            }).join("")
-          : '<div class="muted">Keine Fahrer im Tab 3.</div>';
-
-        var routesEl = document.getElementById("dispo-board-routes");
-        routesEl.innerHTML = aktive.length
-          ? aktive.map(function (t) {
-              var load = calcTourLoad(t);
-              var stopsHtml = (t.stops || []).map(function (s, sIdx) {
-                return '<div class="stop-card" draggable="true" data-drag-type="stop" data-from-tour="' + esc(t.id) + '" data-from-stop="' + sIdx + '">' +
-                  '<div style="display:flex;justify-content:space-between;gap:6px;">' +
-                    '<strong>' + esc(s.kunde) + '</strong>' +
-                    '<span class="badge ' + statusBadgeClass(s.status) + '">' + esc(s.status) + '</span>' +
-                  '</div>' +
-                  '<div class="muted">' + toNum(s.rcLiefer) + ' RC · ' + toNum(s.palLiefer) + ' PAL</div>' +
-                '</div>';
-              }).join("");
-
-              return '<div class="route-col" data-drop-tour="' + esc(t.id) + '">' +
-                '<div class="route-header">' +
-                  '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">' +
-                    '<strong>Route ' + esc(t.nr) + '</strong>' +
-                    '<button type="button" class="btn-sm ok" data-finish-tour="' + esc(t.id) + '">Beenden</button>' +
-                  '</div>' +
-                  '<div class="muted">' + esc(t.gebiet || "-") + ' · ' + esc(t.datum || "-") + '</div>' +
-                  '<div style="margin-top:6px;">' + loadBadge(load, t) + '</div>' +
-                  '<div class="driver-drop" data-drop-driver-tour="' + esc(t.id) + '">' +
-                    'Fahrer (hier ablegen): <strong>' + esc(t.fahrer || "Nicht zugewiesen") + '</strong>' +
-                  '</div>' +
-                '</div>' +
-                '<div class="drop-zone" data-drop-tour="' + esc(t.id) + '">' +
-                  (stopsHtml || '<div class="muted">Kunden hier ablegen</div>') +
-                '</div>' +
-              '</div>';
-            }).join("")
-          : '<div class="muted">Keine aktiven Tagesrouten. Oben auf „Tagesplan aus Stammrouten erzeugen“ klicken.</div>';
-      }
-
-      function renderStammdaten() {
-        var fahrer = normalizeFahrer(state.fahrer);
-        var kunden = normalizeKunden(state.kunden);
-        var routen = normalizeStammrouten(state.stammrouten);
-
-        document.getElementById("route-fahrer").innerHTML =
-          '<option value="">-- Kein Standard-Fahrer --</option>' +
-          fahrer.map(function (f) {
-            var val = f.name + (f.persNr ? " [" + f.persNr + "]" : "");
-            return '<option value="' + esc(val) + '">' + esc((f.persNr ? "[" + f.persNr + "] " : "") + f.name) + '</option>';
-          }).join("");
-
-        document.getElementById("assign-route-id").innerHTML = routen.map(function (r) {
-          return '<option value="' + esc(r.id) + '">' + esc(r.nr + " · " + (DAY_NAMES[r.day] || "") + " · " + (r.gebiet || "")) + '</option>';
-        }).join("");
-
-        document.getElementById("assign-kunde-idx").innerHTML = kunden.map(function (k, i) {
-          return '<option value="' + i + '">' + esc((k.nr ? "[" + k.nr + "] " : "") + k.name) + '</option>';
-        }).join("");
-
-        document.getElementById("route-master-list").innerHTML = routen.length
-          ? routen.map(function (r) {
-              var stopNames = (r.stops || []).map(function (s) {
-                return s.kunde + " (" + toNum(s.rcLiefer) + " RC / " + toNum(s.palLiefer) + " PAL)";
-              }).join(", ") || "Keine Stammkunden";
-              return '<div class="tour-item">' +
-                '<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">' +
-                  '<div><strong>Route ' + esc(r.nr) + '</strong> <span class="badge info">' + esc(DAY_NAMES[r.day] || "") + '</span> · ' + esc(r.gebiet || "-") + '</div>' +
-                  '<button type="button" class="btn-sm secondary" data-del-route="' + esc(r.id) + '">Löschen</button>' +
-                '</div>' +
-                '<div class="muted">Max: ' + r.maxRc + ' RC / ' + r.maxPal + ' PAL · Fahrer: ' + esc(r.fahrer || "-") + '</div>' +
-                '<div class="muted" style="margin-top:4px;">Stammkunden: ' + esc(stopNames) + '</div>' +
-              '</div>';
-            }).join("")
-          : '<div class="muted">Noch keine Stammrouten angelegt.</div>';
-      }
-
-      function renderFahrzeuge() {
-        document.getElementById("fzg-list").innerHTML = state.fahrzeuge.length
-          ? state.fahrzeuge.map(function (f) { return '<div class="tour-item">' + esc(f) + '</div>'; }).join("")
-          : '<div class="muted">Keine Fahrzeuge.</div>';
-      }
-
-      function renderFahrer() {
-        var list = normalizeFahrer(state.fahrer);
-        document.getElementById("fahrer-list").innerHTML = list.length
-          ? list.map(function (f, i) {
-              return '<div class="tour-item">' +
-                '<div style="display:flex;justify-content:space-between;gap:8px;">' +
-                  '<div><strong>' + esc(f.name) + '</strong> <span class="badge">Pers.-Nr. ' + esc(f.persNr || "-") + '</span></div>' +
-                  '<button type="button" class="btn-sm secondary" data-del-fahrer="' + i + '">Löschen</button>' +
-                '</div>' +
-                '<div class="muted">' + esc([f.tel, f.fs, f.lkw, f.schicht].filter(Boolean).join(" · ")) + '</div>' +
-              '</div>';
-            }).join("")
-          : '<div class="muted">Keine Fahrer.</div>';
-      }
-
-      function renderKunden() {
-        var list = normalizeKunden(state.kunden);
-        document.getElementById("kunde-list").innerHTML = list.length
-          ? list.map(function (k, i) {
-              var tageTxt = (k.tage || []).map(function (d) { return (DAY_NAMES[d] || d) + " (" + (DAY_PREFIX[d] || "") + "xx)"; }).join(", ");
-              return '<div class="kunde-row">' +
-                '<div>' +
-                  '<div><strong>' + esc((k.nr ? "[" + k.nr + "] " : "") + k.name) + '</strong></div>' +
-                  '<div class="muted">Standard: ' + toNum(k.rc) + ' RC / ' + toNum(k.pal) + ' PAL · Tage: ' + esc(tageTxt || "-") + '</div>' +
-                '</div>' +
-                '<button type="button" class="btn-sm secondary" data-del-kunde="' + i + '">Löschen</button>' +
-              '</div>';
-            }).join("")
-          : '<div class="muted">Keine Kunden.</div>';
-      }
-
-      function tourGehoertZuFahrer(tour, fahrer) {
-        if (!fahrer) return true;
-        var fText = String(tour.fahrer || "").toLowerCase();
-        var persMatch = fahrer.persNr && fText.indexOf("[" + String(fahrer.persNr).toLowerCase() + "]") !== -1;
-        var nameMatch = fahrer.name && fText.indexOf(fahrer.name.toLowerCase()) !== -1;
-        return Boolean(persMatch || nameMatch);
-      }
-
-      function renderHandy() {
-        var loginCard = document.getElementById("handy-login-card");
-        var sessionBar = document.getElementById("handy-session-bar");
-        var sessionInfo = document.getElementById("handy-session-info");
-
-        if (loggedInFahrer) {
-          loginCard.style.display = "none";
-          sessionBar.style.display = "block";
-          sessionInfo.innerHTML = 'Angemeldet als <strong>' + esc(loggedInFahrer.name) + '</strong> <span class="badge ok">Pers.-Nr. ' + esc(loggedInFahrer.persNr) + '</span>';
-        } else {
-          loginCard.style.display = "block";
-          sessionBar.style.display = "none";
-        }
-        applyRoleNavigation();
-
-        var aktive = getAktiveTouren();
-        var sichtbare = loggedInFahrer ? aktive.filter(function (t) { return tourGehoertZuFahrer(t, loggedInFahrer); }) : aktive;
-
-        document.getElementById("handy-list").innerHTML = sichtbare.length
-          ? sichtbare.map(function (t) {
-              var sigMap = t.kundenSignaturen || {};
-              var rows = (t.stops || []).map(function (s, sIdx) {
-                var sig = sigMap[s.kunde] || {};
-                return '<div class="kunde-row">' +
-                  '<div>' +
-                    '<div><strong>' + esc(s.kunde) + '</strong> <span class="badge ' + statusBadgeClass(s.status) + '">' + esc(s.status) + '</span></div>' +
-                    '<div class="muted">Liefer: ' + toNum(s.rcLiefer) + ' RC / ' + toNum(s.palLiefer) + ' PAL · Retour: ' + toNum(s.rcRetour) + ' RC / ' + toNum(s.palRetour) + ' PAL</div>' +
-                    (sig.bild ? '<img src="' + esc(sig.bild) + '" alt="Unterschrift" class="sign-preview" />' : '') +
-                  '</div>' +
-                  '<div class="status-controls">' +
-                    '<button type="button" class="btn-sm secondary" data-set-status="' + esc(t.id) + '" data-stop="' + sIdx + '" data-status="Beladen">Beladen</button>' +
-                    '<button type="button" class="btn-sm ok" data-set-status="' + esc(t.id) + '" data-stop="' + sIdx + '" data-status="Entladen">Entladen</button>' +
-                    '<button type="button" class="btn-sm" style="background:#991b1b;" data-set-status="' + esc(t.id) + '" data-stop="' + sIdx + '" data-status="Problem">Problem</button>' +
-                    '<button type="button" class="btn-sm" data-sign="' + esc(t.id) + '" data-skunde="' + esc(s.kunde) + '">Unterschrift</button>' +
-                  '</div>' +
-                '</div>';
-              }).join("");
-              return '<div class="handy-item">' +
-                '<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">' +
-                  '<div><strong>Route ' + esc(t.nr) + '</strong> · ' + esc(t.gebiet || "-") + '</div>' +
-                  '<button type="button" class="btn-sm ok" data-finish-tour="' + esc(t.id) + '">Tour beenden</button>' +
-                '</div>' +
-                '<div class="muted">' + esc(t.datum || "-") + ' · ' + esc(t.fahrer || "-") + '</div>' +
-                rows +
-              '</div>';
-            }).join("")
-          : '<div class="muted">Keine aktiven Touren zugewiesen.</div>';
-      }
-
-      function renderArchiv() {
-        var archiv = getArchivTouren();
-        document.getElementById("archiv-list").innerHTML = archiv.length
-          ? archiv.map(function (t) {
-              return '<div class="tour-item">' +
-                '<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">' +
-                  '<div><strong>Route ' + esc(t.nr) + '</strong> · ' + esc(t.gebiet || "-") + ' <span class="badge ok">Beendet</span></div>' +
-                  '<button type="button" class="btn-sm secondary" data-reopen-tour="' + esc(t.id) + '">Wieder öffnen</button>' +
-                '</div>' +
-                '<div class="muted">Datum: ' + esc(t.datum || "-") + ' · Fahrer: ' + esc(t.fahrer || "-") + ' · Ende: ' + esc(t.beendetAm || "-") + '</div>' +
-              '</div>';
-            }).join("")
-          : '<div class="muted">Noch keine archivierten Touren.</div>';
-      }
-
-      function renderAll() {
-        renderBoard();
-        renderStammdaten();
-        renderFahrzeuge();
-        renderFahrer();
-        renderKunden();
-        renderHandy();
-        renderArchiv();
-      }
-
-      function ensureDayRouteForKunde(day, kundeObj) {
-        var prefix = DAY_PREFIX[String(day)];
-        if (!prefix) return;
-        state.stammrouten = normalizeStammrouten(state.stammrouten);
-        var route = state.stammrouten.find(function (r) { return r.day === String(day); });
-        if (!route) {
-          route = {
-            id: "r_" + prefix + "01",
-            day: String(day),
-            nr: prefix + "01",
-            gebiet: DAY_NAMES[day] + " Standard",
-            maxRc: 40,
-            maxPal: 20,
-            fahrer: "",
-            stops: []
-          };
-          state.stammrouten.push(route);
-        }
-        var label = (kundeObj.nr ? "[" + kundeObj.nr + "] " : "") + kundeObj.name;
-        var exists = (route.stops || []).some(function (s) { return s.kunde === label; });
-        if (!exists) {
-          route.stops.push(normalizeStop({
-            kunde: label,
-            rcLiefer: toNum(kundeObj.rc),
-            palLiefer: toNum(kundeObj.pal)
-          }));
-        }
-      }
-
-      function generateDayPlan() {
-        if (isFahrerMode()) return;
-        var datum = document.getElementById("plan-datum").value || getTodayISO();
-        var day = document.getElementById("plan-tag").value || getDayFromISO(datum);
-        var prefix = DAY_PREFIX[day] || "11";
-        var matching = normalizeStammrouten(state.stammrouten).filter(function (r) {
-          return r.day === day || String(r.nr).indexOf(prefix) === 0;
-        });
-
-        state.touren = normalizeTouren(state.touren).filter(function (t) {
-          return !(t.status !== "archiviert" && t.datum === datum && t.day === day);
-        });
-
-        matching.forEach(function (r) {
-          state.touren.unshift({
-            id: "t_" + datum + "_" + r.nr + "_" + Math.random().toString(36).slice(2, 6),
-            nr: r.nr,
-            day: r.day,
-            gebiet: r.gebiet,
-            datum: datum,
-            fahrer: r.fahrer || "",
-            maxRc: r.maxRc,
-            maxPal: r.maxPal,
-            status: "aktiv",
-            erstelltAm: getNowStamp(),
-            beendetAm: "",
-            beendetVon: "",
-            stops: (r.stops || []).map(normalizeStop),
-            kundenSignaturen: {}
-          });
-        });
-
-        renderAll();
-        persistState();
-      }
-
-      function bindDragAndDrop() {
-        var dragPayload = null;
-
-        document.addEventListener("dragstart", function (e) {
-          var el = e.target.closest("[draggable='true']");
-          if (!el || isFahrerMode()) return;
-          var type = el.getAttribute("data-drag-type");
-          if (type === "driver") {
-            dragPayload = { type: "driver", driver: el.getAttribute("data-driver-label") };
-          } else if (type === "stop") {
-            dragPayload = {
-              type: "stop",
-              fromAbstell: el.getAttribute("data-from-abstell"),
-              fromTour: el.getAttribute("data-from-tour"),
-              fromStop: el.getAttribute("data-from-stop")
-            };
-          }
-        });
-
-        document.addEventListener("dragover", function (e) {
-          var zone = e.target.closest("[data-drop-tour], [data-drop-abstell], [data-drop-driver-tour]");
-          if (!zone || isFahrerMode()) return;
-          e.preventDefault();
-          zone.classList.add("drag-over");
-        });
-
-        document.addEventListener("dragleave", function (e) {
-          var zone = e.target.closest("[data-drop-tour], [data-drop-abstell], [data-drop-driver-tour]");
-          if (zone) zone.classList.remove("drag-over");
-        });
-
-        document.addEventListener("drop", function (e) {
-          var zone = e.target.closest("[data-drop-tour], [data-drop-abstell], [data-drop-driver-tour]");
-          if (!zone || !dragPayload || isFahrerMode()) return;
-          e.preventDefault();
-          zone.classList.remove("drag-over");
-
-          if (dragPayload.type === "driver") {
-            var targetTourId = zone.getAttribute("data-drop-driver-tour") || zone.getAttribute("data-drop-tour");
-            var t = state.touren.find(function (x) { return x.id === targetTourId; });
-            if (t) {
-              t.fahrer = dragPayload.driver;
-              renderAll();
-              persistState();
-            }
-            dragPayload = null;
-            return;
-          }
-
-          if (dragPayload.type === "stop") {
-            var movedStop = null;
-            if (dragPayload.fromAbstell !== null && dragPayload.fromAbstell !== undefined) {
-              var idxA = Number(dragPayload.fromAbstell);
-              movedStop = state.abstellfeld.splice(idxA, 1)[0];
-            } else if (dragPayload.fromTour) {
-              var srcTour = state.touren.find(function (x) { return x.id === dragPayload.fromTour; });
-              if (srcTour && Array.isArray(srcTour.stops)) {
-                movedStop = srcTour.stops.splice(Number(dragPayload.fromStop), 1)[0];
-              }
-            }
-            if (!movedStop) { dragPayload = null; return; }
-
-            if (zone.hasAttribute("data-drop-abstell")) {
-              state.abstellfeld.push(movedStop);
-            } else {
-              var dstId = zone.getAttribute("data-drop-tour");
-              var dstTour = state.touren.find(function (x) { return x.id === dstId; });
-              if (dstTour) {
-                dstTour.stops = dstTour.stops || [];
-                dstTour.stops.push(movedStop);
-              }
-            }
-            dragPayload = null;
-            renderAll();
-            persistState();
-          }
-        });
-      }
-
-      function bindEvents() {
-        document.querySelectorAll("nav button[data-tab]").forEach(function (btn) {
-          btn.addEventListener("click", function () { switchTab(btn.getAttribute("data-tab")); });
-        });
-
-        document.getElementById("plan-datum").addEventListener("change", function () {
-          document.getElementById("plan-tag").value = getDayFromISO(this.value);
-        });
-        document.getElementById("btn-generate-day").addEventListener("click", generateDayPlan);
-
-        document.getElementById("route-tag").addEventListener("change", function () {
-          var nrInput = document.getElementById("route-nr");
-          nrInput.value = enforceRouteNr(this.value, nrInput.value);
-        });
-
-        document.getElementById("btn-add-route").addEventListener("click", function () {
-          if (isFahrerMode()) return;
-          var day = document.getElementById("route-tag").value;
-          var nr = enforceRouteNr(day, document.getElementById("route-nr").value);
-          state.stammrouten = normalizeStammrouten(state.stammrouten);
-          state.stammrouten.push({
-            id: "r_" + Date.now(),
-            day: day,
-            nr: nr,
-            gebiet: document.getElementById("route-gebiet").value.trim(),
-            maxRc: Math.max(1, toNum(document.getElementById("route-max-rc").value) || 40),
-            maxPal: Math.max(1, toNum(document.getElementById("route-max-pal").value) || 20),
-            fahrer: document.getElementById("route-fahrer").value,
-            stops: []
-          });
-          document.getElementById("route-nr").value = "";
-          document.getElementById("route-gebiet").value = "";
-          renderAll();
-          persistState();
-        });
-
-        document.getElementById("btn-assign-kunde").addEventListener("click", function () {
-          if (isFahrerMode()) return;
-          var rId = document.getElementById("assign-route-id").value;
-          var kIdx = Number(document.getElementById("assign-kunde-idx").value);
-          var k = normalizeKunden(state.kunden)[kIdx];
-          var r = state.stammrouten.find(function (x) { return x.id === rId; });
-          if (!k || !r) return;
-          r.stops = r.stops || [];
-          r.stops.push(normalizeStop({
-            kunde: (k.nr ? "[" + k.nr + "] " : "") + k.name,
-            rcLiefer: toNum(document.getElementById("assign-rc").value),
-            palLiefer: toNum(document.getElementById("assign-pal").value)
-          }));
-          renderAll();
-          persistState();
-        });
-
-        document.getElementById("btn-add-fzg").addEventListener("click", function () {
-          if (isFahrerMode()) return;
-          var val = document.getElementById("fzg-name").value.trim();
-          if (!val) return;
-          state.fahrzeuge.push(val);
-          document.getElementById("fzg-name").value = "";
-          renderAll();
-          persistState();
-        });
-
-        document.getElementById("btn-add-fahrer").addEventListener("click", function () {
-          if (isFahrerMode()) return;
-          var name = document.getElementById("fahrer-name").value.trim();
-          if (!name) return;
-          state.fahrer = normalizeFahrer(state.fahrer);
-          state.fahrer.push({
-            persNr: document.getElementById("fahrer-persnr").value.trim(),
-            name: name,
-            tel: document.getElementById("fahrer-tel").value.trim(),
-            fs: document.getElementById("fahrer-fs").value.trim(),
-            status: document.getElementById("fahrer-status").value,
-            lkw: document.getElementById("fahrer-lkw").value.trim(),
-            c95: document.getElementById("fahrer-c95").value,
-            schicht: document.getElementById("fahrer-schicht").value.trim(),
-            notiz: document.getElementById("fahrer-notiz").value.trim()
-          });
-          document.getElementById("fahrer-name").value = "";
-          document.getElementById("fahrer-persnr").value = "";
-          renderAll();
-          persistState();
-        });
-
-        document.getElementById("btn-add-kunde").addEventListener("click", function () {
-          if (isFahrerMode()) return;
-          var name = document.getElementById("kunde-name").value.trim();
-          if (!name) return;
-          var tage = [];
-          document.querySelectorAll("#kunde-tage input[type='checkbox']:checked").forEach(function (cb) {
-            tage.push(cb.value);
-          });
-          var kundeObj = {
-            nr: document.getElementById("kunde-nr").value.trim(),
-            name: name,
-            adresse: document.getElementById("kunde-adresse").value.trim(),
-            lieferinfo: document.getElementById("kunde-lieferinfo").value.trim(),
-            rc: toNum(document.getElementById("kunde-rc").value),
-            pal: toNum(document.getElementById("kunde-pal").value),
-            tage: tage
-          };
-          state.kunden = normalizeKunden(state.kunden);
-          state.kunden.push(kundeObj);
-          tage.forEach(function (d) { ensureDayRouteForKunde(d, kundeObj); });
-          document.getElementById("kunde-name").value = "";
-          document.getElementById("kunde-nr").value = "";
-          document.querySelectorAll("#kunde-tage input[type='checkbox']").forEach(function (cb) { cb.checked = false; });
-          renderAll();
-          persistState();
-        });
-
-        document.addEventListener("click", function (e) {
-          var delRoute = e.target.closest("button[data-del-route]");
-          if (delRoute && !isFahrerMode()) {
-            var rid = delRoute.getAttribute("data-del-route");
-            state.stammrouten = state.stammrouten.filter(function (r) { return r.id !== rid; });
-            renderAll(); persistState(); return;
-          }
-          var delFahrer = e.target.closest("button[data-del-fahrer]");
-          if (delFahrer && !isFahrerMode()) {
-            state.fahrer.splice(Number(delFahrer.getAttribute("data-del-fahrer")), 1);
-            renderAll(); persistState(); return;
-          }
-          var delKunde = e.target.closest("button[data-del-kunde]");
-          if (delKunde && !isFahrerMode()) {
-            state.kunden.splice(Number(delKunde.getAttribute("data-del-kunde")), 1);
-            renderAll(); persistState(); return;
-          }
-          var stBtn = e.target.closest("button[data-set-status]");
-          if (stBtn) {
-            var tour = state.touren.find(function (x) { return x.id === stBtn.getAttribute("data-set-status"); });
-            var stop = tour && tour.stops && tour.stops[Number(stBtn.getAttribute("data-stop"))];
-            if (!stop) return;
-            var newSt = stBtn.getAttribute("data-status");
-            stop.status = newSt;
-            stop.statusZeit = getNowStamp();
-            stop.zugestelltVon = loggedInFahrer ? loggedInFahrer.name : "Disponent";
-            if (newSt === "Problem") {
-              var g = window.prompt("Grund für das Problem:", stop.problemGrund || "");
-              if (g !== null) stop.problemGrund = g.trim();
-            }
-            renderAll(); persistState(); return;
-          }
-          var finBtn = e.target.closest("button[data-finish-tour]");
-          if (finBtn) {
-            var t = state.touren.find(function (x) { return x.id === finBtn.getAttribute("data-finish-tour"); });
-            if (!t) return;
-            if (isFahrerMode() && !tourGehoertZuFahrer(t, loggedInFahrer)) return;
-            t.status = "archiviert";
-            t.beendetAm = getNowStamp();
-            t.beendetVon = loggedInFahrer ? loggedInFahrer.name : "Disponent";
-            renderAll(); persistState(); return;
-          }
-          var reBtn = e.target.closest("button[data-reopen-tour]");
-          if (reBtn && !isFahrerMode()) {
-            var tr = state.touren.find(function (x) { return x.id === reBtn.getAttribute("data-reopen-tour"); });
-            if (tr) { tr.status = "aktiv"; renderAll(); persistState(); }
-          }
-        });
-
-        document.getElementById("btn-fahrer-login").addEventListener("click", function () {
-          var inp = document.getElementById("login-persnr");
-          var persNr = (inp.value || "").trim();
-          var match = normalizeFahrer(state.fahrer).find(function (f) { return f.persNr === persNr; });
-          if (!match) {
-            document.getElementById("login-error").textContent = "Keine Fahrer-Anmeldung mit dieser Personalnummer gefunden.";
-            return;
-          }
-          document.getElementById("login-error").textContent = "";
-          loggedInFahrer = match;
-          saveSession(match.persNr);
-          inp.value = "";
-          switchTab("tab-handy");
-          renderHandy();
-        });
-
-        document.getElementById("btn-dispo-ansicht").addEventListener("click", function () {
-          loggedInFahrer = null;
-          saveSession("");
-          renderHandy();
-        });
-        document.getElementById("btn-fahrer-logout").addEventListener("click", function () {
-          loggedInFahrer = null;
-          saveSession("");
-          renderHandy();
-        });
-
-        var canvas = document.getElementById("sign-canvas");
-        var ctx = canvas.getContext("2d");
-        ctx.strokeStyle = "#111827";
-        ctx.lineWidth = 2.5;
-        ctx.lineCap = "round";
-
-        function pos(e) {
-          var r = canvas.getBoundingClientRect();
-          var s = e.touches && e.touches[0] ? e.touches[0] : e;
-          return { x: ((s.clientX - r.left) * canvas.width) / r.width, y: ((s.clientY - r.top) * canvas.height) / r.height };
-        }
-        canvas.addEventListener("mousedown", function (e) { drawing = true; var p = pos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); });
-        canvas.addEventListener("mousemove", function (e) { if (!drawing) return; var p = pos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); });
-        window.addEventListener("mouseup", function () { drawing = false; });
-        canvas.addEventListener("touchstart", function (e) { e.preventDefault(); drawing = true; var p = pos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); }, { passive: false });
-        canvas.addEventListener("touchmove", function (e) { e.preventDefault(); if (!drawing) return; var p = pos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); }, { passive: false });
-        window.addEventListener("touchend", function () { drawing = false; });
-
-        document.getElementById("handy-list").addEventListener("click", function (e) {
-          var btn = e.target.closest("button[data-sign]");
-          if (!btn) return;
-          activeSign = { tourId: btn.getAttribute("data-sign"), kunde: btn.getAttribute("data-skunde") };
-          document.getElementById("sign-title").textContent = "Unterschrift · " + activeSign.kunde;
-          document.getElementById("sign-klarschrift").value = "";
-          ctx.clearRect(0, 0, canvas.width, canvas.height);
-          document.getElementById("sign-modal").classList.add("open");
-        });
-        document.getElementById("btn-clear-sign").addEventListener("click", function () { ctx.clearRect(0, 0, canvas.width, canvas.height); });
-        document.getElementById("btn-close-sign").addEventListener("click", function () { document.getElementById("sign-modal").classList.remove("open"); activeSign = null; });
-        document.getElementById("btn-save-sign").addEventListener("click", function () {
-          if (!activeSign) return;
-          var t = state.touren.find(function (x) { return x.id === activeSign.tourId; });
-          if (!t) return;
-          t.kundenSignaturen = t.kundenSignaturen || {};
-          t.kundenSignaturen[activeSign.kunde] = {
-            klarschrift: document.getElementById("sign-klarschrift").value.trim(),
-            bild: canvas.toDataURL("image/png"),
-            zeit: getNowStamp(),
-            zugestelltVon: loggedInFahrer ? loggedInFahrer.name : "Disponent"
-          };
-          document.getElementById("sign-modal").classList.remove("open");
-          activeSign = null;
-          renderAll();
-          persistState();
-        });
-
-        bindDragAndDrop();
-      }
-
-      function initFirebase() {
-        if (!window.firebase || !firebaseConfig.apiKey || !firebaseConfig.databaseURL) return;
-        try {
-          var app = firebase.apps.length ? firebase.app() : firebase.initializeApp(firebaseConfig);
-          dbRef = firebase.database(app).ref(DB_PATH);
-          dbRef.on("value", function (snap) {
-            var val = snap.val();
-            if (val && typeof val === "object") {
-              state.fahrzeuge = Array.isArray(val.fahrzeuge) ? val.fahrzeuge : state.fahrzeuge;
-              state.fahrer = normalizeFahrer(val.fahrer);
-              state.kunden = normalizeKunden(val.kunden);
-              state.stammrouten = normalizeStammrouten(val.stammrouten);
-              state.touren = normalizeTouren(val.touren);
-              state.abstellfeld = Array.isArray(val.abstellfeld) ? val.abstellfeld.map(normalizeStop) : [];
-              loadSession();
-              saveLocal();
-              renderAll();
-            }
-            setBadge("Live-Sync aktiv", "ok");
-          }, function () { setBadge("Lokal (Regeln prüfen)", "warn"); });
-        } catch (e) { setBadge("Lokal (localStorage)", "warn"); }
-      }
-
-      try {
-        var raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          var p = JSON.parse(raw);
-          state.fahrzeuge = Array.isArray(p.fahrzeuge) ? p.fahrzeuge : state.fahrzeuge;
-          state.fahrer = normalizeFahrer(p.fahrer);
-          state.kunden = normalizeKunden(p.kunden);
-          state.stammrouten = normalizeStammrouten(p.stammrouten || state.stammrouten);
-          state.touren = normalizeTouren(p.touren);
-          state.abstellfeld = Array.isArray(p.abstellfeld) ? p.abstellfeld.map(normalizeStop) : [];
-        }
-      } catch (e) {}
-
-      loadSession();
-      var today = getTodayISO();
-      document.getElementById("plan-datum").value = today;
-      document.getElementById("plan-tag").value = getDayFromISO(today);
-      document.getElementById("route-nr").value = enforceRouteNr("1", "1101");
-
-      setInterval(function () {
-        document.getElementById("live-clock").textContent = getNowStamp();
-      }, 1000);
-      document.getElementById("live-clock").textContent = getNowStamp();
-
-      bindEvents();
-      renderAll();
-      initFirebase();
-    })();
-  </script></script>
 <script>
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", function () {
-    navigator.serviceWorker.register("./sw.js").catch(function () {});
-  });
+/* =========================================================
+   DATENHALTUNG (LocalStorage – einfach auf Firebase erweiterbar)
+   ========================================================= */
+const STORAGE_KEY = "fuhrpark_dispo_v2";
+const todayStr = () => new Date().toISOString().slice(0, 10);
+
+let db = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {
+  vehicles: [
+    { id: "v1", kennzeichen: "G-123 AB", fabrikat: "MAN TGL 12.220", kapazitaetRC: 18 },
+    { id: "v2", kennzeichen: "G-456 CD", fabrikat: "Iveco Daily 35S", kapazitaetRC: 10 }
+  ],
+  drivers: [
+    { id: "d1", pnr: "1001", name: "Max Muster", vehicleId: "v1" },
+    { id: "d2", pnr: "1002", name: "Hansi Huber", vehicleId: "" }
+  ],
+  routes: [
+    {
+      id: "r1",
+      nr: "1101",
+      name: "Graz Nord",
+      abstellfeld: "Tor 3 / Feld A",
+      customers: [
+        { id: "c1", pos: 1, kdnr: "5001", name: "Gasthof Linde", adr: "Wiener Str. 12", info: "Lieferung Hinterhof" },
+        { id: "c2", pos: 2, kdnr: "5002", name: "Bäckerei Kern", adr: "Grabenstr. 45", info: "Schlüssel im Kasten" }
+      ]
+    },
+    {
+      id: "r2",
+      nr: "1103",
+      name: "Graz Süd",
+      abstellfeld: "Tor 5 / Feld C",
+      customers: [
+        { id: "c3", pos: 1, kdnr: "5010", name: "Hotel Park", adr: "Triester Str. 88", info: "Rampe rechts" }
+      ]
+    }
+  ],
+  // key: "YYYY-MM-DD" -> Array von Tages-Touren
+  dayPlans: {},
+  // Archiv: abgeschlossene Einzelkunden-Zustellungen
+  archive: []
+};
+
+function saveDB() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
 }
+function uid(prefix = "id") {
+  return prefix + "_" + Math.random().toString(36).slice(2, 9);
+}
+function fmtTime(iso) {
+  if (!iso) return "--:--";
+  const d = new Date(iso);
+  return d.toLocaleTimeString("de-AT", { hour: "2-digit", minute: "2-digit" });
+}
+function diffMinutes(startIso, endIso) {
+  if (!startIso || !endIso) return 0;
+  return Math.max(0, Math.round((new Date(endIso) - new Date(startIso)) / 60000));
+}
+
+/* =========================================================
+   NAVIGATION
+   ========================================================= */
+document.querySelectorAll("nav button").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById("view-" + btn.dataset.view).classList.add("active");
+    renderAll();
+  });
+});
+
+/* =========================================================
+   FAHRZEUGE
+   ========================================================= */
+document.getElementById("btn-add-vehicle").addEventListener("click", () => {
+  const kennzeichen = document.getElementById("v-plate").value.trim();
+  const fabrikat = document.getElementById("v-brand").value.trim();
+  const kapazitaetRC = parseInt(document.getElementById("v-cap").value, 10) || 0;
+  if (!kennzeichen || !fabrikat || kapazitaetRC <= 0) return alert("Bitte alle Fahrzeugdaten ausfüllen.");
+  db.vehicles.push({ id: uid("v"), kennzeichen, fabrikat, kapazitaetRC });
+  saveDB();
+  document.getElementById("v-plate").value = "";
+  document.getElementById("v-brand").value = "";
+  document.getElementById("v-cap").value = "";
+  renderVehicles();
+  renderDrivers();
+});
+
+function deleteVehicle(id) {
+  db.vehicles = db.vehicles.filter(v => v.id !== id);
+  db.drivers.forEach(d => { if (d.vehicleId === id) d.vehicleId = ""; });
+  saveDB();
+  renderVehicles();
+  renderDrivers();
+}
+
+function renderVehicles() {
+  const tb = document.getElementById("vehicles-table");
+  tb.innerHTML = db.vehicles.map(v => `
+    <tr>
+      <td><strong>${v.kennzeichen}</strong></td>
+      <td>${v.fabrikat}</td>
+      <td>${v.kapazitaetRC} RC</td>
+      <td><button class="btn btn-danger" onclick="deleteVehicle('${v.id}')">Löschen</button></td>
+    </tr>
+  `).join("");
+}
+
+/* =========================================================
+   FAHRER
+   ========================================================= */
+document.getElementById("btn-add-driver").addEventListener("click", () => {
+  const pnr = document.getElementById("d-pnr").value.trim();
+  const name = document.getElementById("d-name").value.trim();
+  const vehicleId = document.getElementById("d-vehicle").value;
+  if (!pnr || !name) return alert("Personalnummer und Name sind Pflicht.");
+  db.drivers.push({ id: uid("d"), pnr, name, vehicleId });
+  saveDB();
+  document.getElementById("d-pnr").value = "";
+  document.getElementById("d-name").value = "";
+  document.getElementById("d-vehicle").value = "";
+  renderDrivers();
+});
+
+function updateDriverVehicle(driverId, vehicleId) {
+  const d = db.drivers.find(x => x.id === driverId);
+  if (d) { d.vehicleId = vehicleId; saveDB(); renderDrivers(); renderDispo(); }
+}
+
+function deleteDriver(id) {
+  db.drivers = db.drivers.filter(d => d.id !== id);
+  saveDB();
+  renderDrivers();
+}
+
+function renderDrivers() {
+  const sel = document.getElementById("d-vehicle");
+  sel.innerHTML = `<option value="">-- Kein Fahrzeug --</option>` +
+    db.vehicles.map(v => `<option value="${v.id}">${v.kennzeichen} (${v.kapazitaetRC} RC)</option>`).join("");
+
+  const tb = document.getElementById("drivers-table");
+  tb.innerHTML = db.drivers.map(d => {
+    const opts = `<option value="">-- Kein Fahrzeug --</option>` +
+      db.vehicles.map(v => `<option value="${v.id}" ${v.id === d.vehicleId ? "selected" : ""}>${v.kennzeichen} (${v.kapazitaetRC} RC)</option>`).join("");
+    return `
+      <tr>
+        <td><strong>${d.pnr}</strong></td>
+        <td>${d.name}</td>
+        <td><select onchange="updateDriverVehicle('${d.id}', this.value)">${opts}</select></td>
+        <td><button class="btn btn-danger" onclick="deleteDriver('${d.id}')">Löschen</button></td>
+      </tr>`;
+  }).join("");
+}
+
+/* =========================================================
+   ROUTEN-STAMMDATEN
+   ========================================================= */
+let selectedRouteId = null;
+
+document.getElementById("btn-add-route").addEventListener("click", () => {
+  const nr = document.getElementById("r-nr").value.trim();
+  const name = document.getElementById("r-name").value.trim();
+  const abstellfeld = document.getElementById("r-abstell").value.trim();
+  if (!nr || !name) return alert("Bitte Tournummer und Tourname eingeben.");
+  db.routes.push({ id: uid("r"), nr, name, abstellfeld, customers: [] });
+  saveDB();
+  document.getElementById("r-nr").value = "";
+  document.getElementById("r-name").value = "";
+  document.getElementById("r-abstell").value = "";
+  renderRoutes();
+});
+
+function deleteRoute(id) {
+  db.routes = db.routes.filter(r => r.id !== id);
+  if (selectedRouteId === id) {
+    selectedRouteId = null;
+    document.getElementById("route-customers-card").style.display = "none";
+  }
+  saveDB();
+  renderRoutes();
+}
+
+function openRouteCustomers(routeId) {
+  selectedRouteId = routeId;
+  const r = db.routes.find(x => x.id === routeId);
+  if (!r) return;
+  document.getElementById("route-customers-card").style.display = "block";
+  document.getElementById("rc-title").textContent = `Kunden der Route ${r.nr} – ${r.name} (Abstellfeld: ${r.abstellfeld || "-"})`;
+  renderRouteCustomers();
+}
+
+document.getElementById("btn-add-cust").addEventListener("click", () => {
+  const r = db.routes.find(x => x.id === selectedRouteId);
+  if (!r) return;
+  const pos = parseInt(document.getElementById("c-pos").value, 10) || (r.customers.length + 1);
+  const kdnr = document.getElementById("c-kdnr").value.trim();
+  const name = document.getElementById("c-name").value.trim();
+  const adr = document.getElementById("c-adr").value.trim();
+  const info = document.getElementById("c-info").value.trim();
+  if (!kdnr || !name) return alert("Kundennummer und Kundenname sind Pflicht.");
+  r.customers.push({ id: uid("c"), pos, kdnr, name, adr, info });
+  r.customers.sort((a, b) => a.pos - b.pos);
+  saveDB();
+  ["c-pos","c-kdnr","c-name","c-adr","c-info"].forEach(id => document.getElementById(id).value = "");
+  renderRouteCustomers();
+  renderRoutes();
+});
+
+function deleteRouteCustomer(cid) {
+  const r = db.routes.find(x => x.id === selectedRouteId);
+  if (!r) return;
+  r.customers = r.customers.filter(c => c.id !== cid);
+  saveDB();
+  renderRouteCustomers();
+  renderRoutes();
+}
+
+function renderRoutes() {
+  const tb = document.getElementById("routes-table");
+  tb.innerHTML = db.routes.map(r => `
+    <tr class="clickable" ondblclick="openRouteCustomers('${r.id}')">
+      <td><strong>${r.nr}</strong></td>
+      <td>${r.name}</td>
+      <td>${r.abstellfeld || "-"}</td>
+      <td>${r.customers.length}</td>
+      <td><button class="btn btn-danger" onclick="event.stopPropagation(); deleteRoute('${r.id}')">Löschen</button></td>
+    </tr>
+  `).join("");
+}
+
+function renderRouteCustomers() {
+  const r = db.routes.find(x => x.id === selectedRouteId);
+  if (!r) return;
+  r.customers.sort((a, b) => a.pos - b.pos);
+  document.getElementById("route-customers-table").innerHTML = r.customers.map(c => `
+    <tr>
+      <td><strong>${c.pos}</strong></td>
+      <td>${c.kdnr}</td>
+      <td>${c.name}</td>
+      <td>${c.adr}</td>
+      <td>${c.info || "-"}</td>
+      <td><button class="btn btn-danger" onclick="deleteRouteCustomer('${c.id}')">Löschen</button></td>
+    </tr>
+  `).join("");
+}
+
+/* =========================================================
+   DISPO-BOARD
+   ========================================================= */
+document.getElementById("dispo-date").value = todayStr();
+document.getElementById("target-tour-date").value = todayStr();
+let activeMainTour = null;   // { date, tourId }
+let activeTargetTour = null; // { date, tourId }
+
+function ensureDayPlan(date) {
+  if (!db.dayPlans[date]) {
+    db.dayPlans[date] = db.routes.map(r => ({
+      id: uid("t"),
+      routeNr: r.nr,
+      name: r.name,
+      abstellfeld: r.abstellfeld,
+      driverId: "",
+      vehicleId: "",
+      loadingStarted: false,
+      loadingFinished: false,
+      tourFinished: false,
+      customers: r.customers
+        .slice()
+        .sort((a, b) => a.pos - b.pos)
+        .map(c => ({
+          ...c,
+          id: uid("tc"),
+          rc: 0,
+          pal: 0,
+          loadedQty: "", // leeres Feld für Fahrer-Bestätigung
+          delivered: false,
+          status: "", // "Entladen" | "Problem"
+          returnedRC: 0,
+          startTime: null,
+          endTime: null,
+          signature: "",
+          signerName: ""
+        }))
+    }));
+    saveDB();
+  }
+}
+
+document.getElementById("btn-load-day").addEventListener("click", () => {
+  const date = document.getElementById("dispo-date").value || todayStr();
+  ensureDayPlan(date);
+  closeSplit();
+  renderDispo();
+});
+
+function closeSplit() {
+  activeMainTour = null;
+  activeTargetTour = null;
+  document.getElementById("dispo-split-container").style.display = "none";
+  document.getElementById("split-target-wrap").style.display = "none";
+}
+
+function getTourWarnings(tour) {
+  const warns = [];
+  const totalRC = tour.customers.reduce((s, c) => s + (parseInt(c.rc, 10) || 0), 0);
+  const veh = db.vehicles.find(v => v.id === tour.vehicleId);
+  if (veh && totalRC > veh.kapazitaetRC) {
+    warns.push({ type: "danger", text: `⚠️ Überladung: ${totalRC} RC geplant, Fahrzeug ${veh.kennzeichen} fasst nur ${veh.kapazitaetRC} RC!` });
+  }
+  const missingLH = tour.customers.filter(c => (parseInt(c.rc, 10) || 0) === 0 && (parseInt(c.pal, 10) || 0) === 0);
+  if (missingLH.length > 0) {
+    warns.push({ type: "warn", text: `⚠️ Fehlendes Ladehilfsmittel bei ${missingLH.length} Kunde(n): Bitte RC oder PAL eintragen!` });
+  }
+  return warns;
+}
+
+function renderDispo() {
+  const date = document.getElementById("dispo-date").value || todayStr();
+  const pool = document.getElementById("dispo-driver-pool");
+  pool.innerHTML = db.drivers.map(d => {
+    const v = db.vehicles.find(x => x.id === d.vehicleId);
+    return `
+      <div class="drag-chip ${v ? "" : "no-vehicle"}" draggable="true"
+           ondragstart="event.dataTransfer.setData('text/driver', '${d.id}')">
+        <strong>${d.name} (${d.pnr})</strong>
+        <span class="hint">${v ? v.kennzeichen + " · " + v.kapazitaetRC + " RC" : "Kein Fahrzeug verknüpft!"}</span>
+      </div>`;
+  }).join("");
+
+  const tours = db.dayPlans[date] || [];
+  const list = document.getElementById("dispo-tours-list");
+  if (tours.length === 0) {
+    list.innerHTML = `<div class="card hint">Für ${date} sind noch keine Touren geladen. Klicke oben auf „Tag laden / aus Stammdaten anlegen“.</div>`;
+    return;
+  }
+
+  list.innerHTML = tours.map(t => {
+    const drv = db.drivers.find(d => d.id === t.driverId);
+    const veh = db.vehicles.find(v => v.id === t.vehicleId);
+    const totalRC = t.customers.reduce((s, c) => s + (parseInt(c.rc, 10) || 0), 0);
+    const totalPAL = t.customers.reduce((s, c) => s + (parseInt(c.pal, 10) || 0), 0);
+    const warns = getTourWarnings(t);
+
+    return `
+      <div class="drop-zone"
+           ondragover="event.preventDefault(); this.classList.add('dragover')"
+           ondragleave="this.classList.remove('dragover')"
+           ondrop="dropDriverOnTour(event, '${date}', '${t.id}'); this.classList.remove('dragover')"
+           ondblclick="openSplitTour('${date}', '${t.id}')">
+        <div class="row" style="justify-content:space-between; margin-bottom:4px;">
+          <div>
+            <strong style="font-size:1.05rem;">Tour ${t.routeNr} – ${t.name}</strong>
+            <span class="badge b-info">${t.abstellfeld || "kein Abstellfeld"}</span>
+            <span class="badge b-ok">${t.customers.length} Kunden</span>
+            <span class="badge b-info">${totalRC} RC / ${totalPAL} PAL</span>
+          </div>
+          <div>
+            ${drv ? `<span class="badge b-ok">Fahrer: ${drv.name} (${veh ? veh.kennzeichen : "-"})</span>` : `<span class="badge b-warn">Kein Fahrer</span>`}
+          </div>
+        </div>
+        ${warns.map(w => `<div class="alert alert-${w.type}">${w.text}</div>`).join("")}
+      </div>`;
+  }).join("");
+
+  if (activeMainTour) renderSplit();
+}
+
+function dropDriverOnTour(event, date, tourId) {
+  event.preventDefault();
+  const driverId = event.dataTransfer.getData("text/driver");
+  if (!driverId) return;
+  const drv = db.drivers.find(d => d.id === driverId);
+  if (!drv) return;
+  if (!drv.vehicleId) {
+    alert(`Fahrer ${drv.name} hat kein Fahrzeug verknüpft und kann nicht eingesetzt werden!`);
+    return;
+  }
+  const tour = (db.dayPlans[date] || []).find(t => t.id === tourId);
+  if (!tour) return;
+  tour.driverId = drv.id;
+  tour.vehicleId = drv.vehicleId;
+  saveDB();
+  renderDispo();
+}
+
+function openSplitTour(date, tourId) {
+  activeMainTour = { date, tourId };
+  document.getElementById("dispo-split-container").style.display = "block";
+  renderSplit();
+}
+
+document.getElementById("btn-open-target").addEventListener("click", () => {
+  const nr = document.getElementById("target-tour-nr").value.trim();
+  const date = document.getElementById("target-tour-date").value || todayStr();
+  ensureDayPlan(date);
+  const t = db.dayPlans[date].find(x => x.routeNr === nr);
+  if (!t) return alert(`Tour ${nr} am ${date} nicht gefunden.`);
+  activeTargetTour = { date, tourId: t.id };
+  document.getElementById("split-target-wrap").style.display = "block";
+  renderSplit();
+});
+
+function updateTourCustQty(date, tourId, custId, field, value) {
+  const t = (db.dayPlans[date] || []).find(x => x.id === tourId);
+  if (!t) return;
+  const c = t.customers.find(x => x.id === custId);
+  if (!c) return;
+  c[field] = Math.max(0, parseInt(value, 10) || 0);
+  saveDB();
+  renderDispo();
+}
+
+function dragCustStart(event, fromDate, fromTourId, custId) {
+  event.dataTransfer.setData("text/cust", JSON.stringify({ fromDate, fromTourId, custId }));
+}
+
+function dropCustOnTour(event, toDate, toTourId) {
+  event.preventDefault();
+  const raw = event.dataTransfer.getData("text/cust");
+  if (!raw) return;
+  const { fromDate, fromTourId, custId } = JSON.parse(raw);
+  if (fromDate === toDate && fromTourId === toTourId) return;
+
+  const fromTour = (db.dayPlans[fromDate] || []).find(t => t.id === fromTourId);
+  const toTour = (db.dayPlans[toDate] || []).find(t => t.id === toTourId);
+  if (!fromTour || !toTour) return;
+
+  const idx = fromTour.customers.findIndex(c => c.id === custId);
+  if (idx === -1) return;
+  const [moved] = fromTour.customers.splice(idx, 1);
+  moved.pos = toTour.customers.length + 1;
+  toTour.customers.push(moved);
+
+  fromTour.customers.forEach((c, i) => c.pos = i + 1);
+  toTour.customers.forEach((c, i) => c.pos = i + 1);
+
+  saveDB();
+  renderDispo();
+}
+
+function renderSplit() {
+  if (!activeMainTour) return;
+  const mt = (db.dayPlans[activeMainTour.date] || []).find(t => t.id === activeMainTour.tourId);
+  if (!mt) return;
+
+  document.getElementById("split-main-title").textContent = `Tour ${mt.routeNr} – ${mt.name} (${activeMainTour.date})`;
+  document.getElementById("split-main-warnings").innerHTML = getTourWarnings(mt).map(w => `<div class="alert alert-${w.type}">${w.text}</div>`).join("");
+  document.getElementById("split-main-customers").innerHTML = mt.customers
+    .sort((a, b) => a.pos - b.pos)
+    .map(c => `
+      <div class="cust-item" draggable="true"
+           ondragstart="dragCustStart(event, '${activeMainTour.date}', '${mt.id}', '${c.id}')">
+        <div>
+          <strong>#${c.pos} | ${c.kdnr} – ${c.name}</strong><br/>
+          <span class="hint">${c.adr} ${c.info ? "· " + c.info : ""}</span>
+        </div>
+        <div class="row" style="margin:0;">
+          <label>RC: <input type="number" min="0" value="${c.rc}" onchange="updateTourCustQty('${activeMainTour.date}','${mt.id}','${c.id}','rc',this.value)" /></label>
+          <label>PAL: <input type="number" min="0" value="${c.pal}" onchange="updateTourCustQty('${activeMainTour.date}','${mt.id}','${c.id}','pal',this.value)" /></label>
+        </div>
+      </div>
+    `).join("");
+
+  if (activeTargetTour) {
+    const tt = (db.dayPlans[activeTargetTour.date] || []).find(t => t.id === activeTargetTour.tourId);
+    if (!tt) return;
+    document.getElementById("split-target-title").textContent = `Zieltour ${tt.routeNr} – ${tt.name} (${activeTargetTour.date}) – Kunden hierher ziehen`;
+    document.getElementById("split-target-warnings").innerHTML = getTourWarnings(tt).map(w => `<div class="alert alert-${w.type}">${w.text}</div>`).join("");
+    const dropEl = document.getElementById("split-target-customers");
+    dropEl.ondragover = e => { e.preventDefault(); dropEl.classList.add("dragover"); };
+    dropEl.ondragleave = () => dropEl.classList.remove("dragover");
+    dropEl.ondrop = e => { dropEl.classList.remove("dragover"); dropCustOnTour(e, activeTargetTour.date, tt.id); };
+    dropEl.innerHTML = tt.customers.length === 0
+      ? `<span class="hint">Noch keine Kunden – hierher ziehen.</span>`
+      : tt.customers.sort((a, b) => a.pos - b.pos).map(c => `
+          <div class="cust-item" draggable="true"
+               ondragstart="dragCustStart(event, '${activeTargetTour.date}', '${tt.id}', '${c.id}')">
+            <div><strong>#${c.pos} | ${c.kdnr} – ${c.name}</strong> <span class="hint">(${c.rc} RC / ${c.pal} PAL)</span></div>
+          </div>
+        `).join("");
+  }
+}
+
+/* =========================================================
+   ARCHIV
+   ========================================================= */
+document.getElementById("arch-date").value = todayStr();
+document.getElementById("btn-search-arch").addEventListener("click", renderArchive);
+
+function renderArchive() {
+  const date = document.getElementById("arch-date").value;
+  const kdnr = document.getElementById("arch-kdnr").value.trim();
+  const res = db.archive.filter(a => (!date || a.date === date) && (!kdnr || a.kdnr === kdnr));
+  const box = document.getElementById("arch-results");
+
+  if (res.length === 0) {
+    box.innerHTML = `<p class="hint" style="margin-top:10px;">Keine Einträge gefunden.</p>`;
+    return;
+  }
+
+  box.innerHTML = res.map(a => `
+    <div class="card" style="background:var(--panel-2); margin-top:10px;">
+      <h3>${a.kdnr} – ${a.customerName} (${a.date})</h3>
+      <p><strong>Tour:</strong> ${a.routeNr} &nbsp;|&nbsp; <strong>Fahrer:</strong> ${a.driverName} (${a.vehiclePlate || "-"})</p>
+      <p><strong>Status:</strong> <span class="badge ${a.status === 'Entladen' ? 'b-ok' : 'b-danger'}">${a.status}</span></p>
+      <p><strong>Zustellzeit:</strong> ${fmtTime(a.startTime)} – ${fmtTime(a.endTime)} &nbsp;|&nbsp; <strong>Dauer:</strong> ${diffMinutes(a.startTime, a.endTime)} Min.</p>
+      <p><strong>Gelieferte RC:</strong> ${a.deliveredRC} &nbsp;|&nbsp; <strong>Zurückgenommene RC:</strong> ${a.returnedRC}</p>
+      <p><strong>Klarname:</strong> ${a.signerName || "-"}</p>
+      ${a.signature ? `<img src="${a.signature}" alt="Unterschrift" style="background:#fff; border-radius:8px; max-width:300px; border:1px solid var(--border);" />` : ""}
+    </div>
+  `).join("");
+}
+
+/* =========================================================
+   FAHRER-APP (HANDY)
+   ========================================================= */
+let loggedDriver = null;
+let drvMode = "overview"; // "overview" | "loading" | "deliveryList" | "customer"
+let drvActiveCustId = null;
+let sigPadCtx = null;
+let sigDrawing = false;
+
+document.getElementById("btn-drv-login").addEventListener("click", () => {
+  const pnr = document.getElementById("drv-login-pnr").value.trim();
+  const drv = db.drivers.find(d => d.pnr === pnr);
+  const msg = document.getElementById("drv-login-msg");
+  if (!drv) {
+    msg.innerHTML = `<div class="alert alert-danger" style="margin-top:8px;">Personalnummer nicht gefunden.</div>`;
+    return;
+  }
+  loggedDriver = drv;
+  drvMode = "overview";
+  document.getElementById("drv-login-card").style.display = "none";
+  document.getElementById("drv-app-wrap").style.display = "block";
+  document.getElementById("drv-header-name").textContent = `Angemeldet: ${drv.name} (${drv.pnr})`;
+  renderDriverApp();
+});
+
+document.getElementById("btn-drv-logout").addEventListener("click", () => {
+  loggedDriver = null;
+  document.getElementById("drv-login-card").style.display = "block";
+  document.getElementById("drv-app-wrap").style.display = "none";
+  document.getElementById("drv-login-pnr").value = "";
+});
+
+function getDriverTour() {
+  const date = document.getElementById("dispo-date").value || todayStr();
+  const tours = db.dayPlans[date] || [];
+  const tour = tours.find(t => t.driverId === loggedDriver.id);
+  return { date, tour };
+}
+
+function renderDriverApp() {
+  const area = document.getElementById("drv-stage-area");
+  const { date, tour } = getDriverTour();
+
+  if (!tour) {
+    area.innerHTML = `<div class="card"><p>Dir ist für den ${date} aktuell keine Tour zugewiesen.</p></div>`;
+    return;
+  }
+
+  const totalRC = tour.customers.reduce((s, c) => s + (parseInt(c.rc, 10) || 0), 0);
+  const totalPAL = tour.customers.reduce((s, c) => s + (parseInt(c.pal, 10) || 0), 0);
+
+  // 1. Tour-Übersicht (Doppelklick öffnet Beladung oder Lieferliste)
+  if (drvMode === "overview") {
+    area.innerHTML = `
+      <div class="card" ondblclick="drvOpenTour()" style="cursor:pointer;">
+        <h3>Tour ${tour.routeNr} – ${tour.name}</h3>
+        <p><strong>Abstellfeld:</strong> ${tour.abstellfeld || "-"}</p>
+        <p><strong>Gesamtmenge:</strong> ${totalRC} RC / ${totalPAL} PAL</p>
+        <p class="hint">Doppelklick auf die Tour zum Öffnen (oder Button unten).</p>
+        <button class="btn driver-btn" onclick="drvOpenTour()">Tour öffnen</button>
+      </div>`;
+    return;
+  }
+
+  // 2. Beladung
+  if (drvMode === "loading") {
+    area.innerHTML = `
+      <div class="card">
+        <h3>Beladung: Tour ${tour.routeNr}</h3>
+        <div class="row">
+          <button class="btn btn-warn" style="flex:1;" onclick="drvStartLoading()">Beladung beginnen</button>
+          <button class="btn btn-success" style="flex:1;" onclick="drvFinishLoading()">Beladung beenden</button>
+        </div>
+        ${tour.customers.sort((a,b) => a.pos - b.pos).map(c => `
+          <div class="cust-item" style="cursor:default;">
+            <div>
+              <strong>#${c.pos} | ${c.name}</strong><br/>
+              <span class="hint">Soll: ${c.rc} RC ${c.pal ? "/ " + c.pal + " PAL" : ""}</span>
+            </div>
+            <div>
+              <input type="number" min="0" placeholder="Ist RC" value="${c.loadedQty}"
+                     onchange="drvSetLoadedQty('${c.id}', this.value)" />
+            </div>
+          </div>
+        `).join("")}
+      </div>`;
+    return;
+  }
+
+  // 3. Auslieferungs-Liste
+  if (drvMode === "deliveryList") {
+    const openCusts = tour.customers.filter(c => !c.delivered).sort((a, b) => a.pos - b.pos);
+    area.innerHTML = `
+      <div class="card">
+        <h3>Offene Kunden (${openCusts.length})</h3>
+        ${openCusts.length === 0
+          ? `<div class="alert alert-ok">Alle Kunden abgearbeitet!</div>
+             <button class="btn btn-success driver-btn" onclick="drvFinishTour()">Tour beenden</button>`
+          : openCusts.map(c => `
+              <div class="cust-item" ondblclick="drvOpenCustomer('${c.id}')">
+                <div>
+                  <strong>#${c.pos} | ${c.kdnr} – ${c.name}</strong><br/>
+                  <span class="hint">${c.adr}</span><br/>
+                  <span class="hint">${c.info ? "Info: " + c.info : ""}</span>
+                </div>
+                <span class="badge b-info">${c.rc} RC</span>
+              </div>
+            `).join("")
+        }
+        ${openCusts.length > 0 ? `<p class="hint">Doppelklick auf den Kunden, sobald du vor Ort bist.</p>` : ""}
+      </div>`;
+    return;
+  }
+
+  // 4. Einzelkunden-Ansicht
+  if (drvMode === "customer") {
+    const c = tour.customers.find(x => x.id === drvActiveCustId);
+    if (!c) { drvMode = "deliveryList"; renderDriverApp(); return; }
+    area.innerHTML = `
+      <div class="card">
+        <h3>#${c.pos} | ${c.kdnr} – ${c.name}</h3>
+        <p>${c.adr}</p>
+        ${c.info ? `<div class="alert alert-warn">Info: ${c.info}</div>` : ""}
+        <p><strong>Geliefert (RC):</strong> ${c.rc} &nbsp;|&nbsp; <strong>Startzeit:</strong> ${fmtTime(c.startTime)}</p>
+
+        <div class="row">
+          <button class="btn btn-success" style="flex:1;" onclick="drvSetStatus('Entladen')">Entladen</button>
+          <button class="btn btn-danger" style="flex:1;" onclick="drvSetStatus('Problem')">Problem</button>
+        </div>
+        <div id="drv-status-badge" style="margin-bottom:8px;">
+          ${c.status ? `<span class="badge ${c.status === 'Entladen' ? 'b-ok' : 'b-danger'}">Gewählt: ${c.status}</span>` : ""}
+        </div>
+
+        <label>Zurückgenommene RC:<br/>
+          <input type="number" id="drv-ret-rc" min="0" value="${c.returnedRC || 0}" style="width:100%; margin:6px 0;" />
+        </label>
+
+        <label>Klarname Empfänger:<br/>
+          <input type="text" id="drv-signer" placeholder="Vor- und Nachname" style="width:100%; margin:6px 0;" />
+        </label>
+
+        <label>Unterschrift:</label><br/>
+        <canvas id="drv-sig" class="sig-pad" width="400" height="150"></canvas>
+        <div class="row" style="margin-top:6px;">
+          <button class="btn btn-ghost" onclick="clearSig()">Unterschrift löschen</button>
+        </div>
+
+        <button class="btn btn-success driver-btn" onclick="drvCompleteCustomer('${c.id}')">Kunde abschließen</button>
+        <button class="btn btn-ghost driver-btn" onclick="drvMode='deliveryList'; renderDriverApp()">Zurück</button>
+      </div>`;
+    initSigPad();
+  }
+}
+
+function drvOpenTour() {
+  const { tour } = getDriverTour();
+  if (!tour) return;
+  drvMode = tour.loadingFinished ? "deliveryList" : "loading";
+  renderDriverApp();
+}
+function drvStartLoading() {
+  const { tour } = getDriverTour();
+  tour.loadingStarted = true;
+  saveDB();
+  alert("Beladung gestartet.");
+}
+function drvSetLoadedQty(custId, val) {
+  const { tour } = getDriverTour();
+  const c = tour.customers.find(x => x.id === custId);
+  if (c) { c.loadedQty = val; saveDB(); }
+}
+function drvFinishLoading() {
+  const { tour } = getDriverTour();
+  tour.loadingFinished = true;
+  saveDB();
+  drvMode = "deliveryList";
+  renderDriverApp();
+}
+function drvOpenCustomer(custId) {
+  const { tour } = getDriverTour();
+  const c = tour.customers.find(x => x.id === custId);
+  if (!c) return;
+  if (!c.startTime) { c.startTime = new Date().toISOString(); saveDB(); }
+  drvActiveCustId = custId;
+  drvMode = "customer";
+  renderDriverApp();
+}
+function drvSetStatus(status) {
+  const { tour } = getDriverTour();
+  const c = tour.customers.find(x => x.id === drvActiveCustId);
+  if (!c) return;
+  c.status = status;
+  saveDB();
+  document.getElementById("drv-status-badge").innerHTML = `<span class="badge ${status === 'Entladen' ? 'b-ok' : 'b-danger'}">Gewählt: ${status}</span>`;
+}
+
+function initSigPad() {
+  const canvas = document.getElementById("drv-sig");
+  if (!canvas) return;
+  sigPadCtx = canvas.getContext("2d");
+  sigPadCtx.strokeStyle = "#000";
+  sigPadCtx.lineWidth = 2.5;
+  sigPadCtx.lineCap = "round";
+  sigPadCtx.clearRect(0, 0, canvas.width, canvas.height);
+
+  const pos = e => {
+    const r = canvas.getBoundingClientRect();
+    const p = e.touches ? e.touches[0] : e;
+    return { x: (p.clientX - r.left) * (canvas.width / r.width), y: (p.clientY - r.top) * (canvas.height / r.height) };
+  };
+  const start = e => { e.preventDefault(); sigDrawing = true; const p = pos(e); sigPadCtx.beginPath(); sigPadCtx.moveTo(p.x, p.y); };
+  const move = e => { if (!sigDrawing) return; e.preventDefault(); const p = pos(e); sigPadCtx.lineTo(p.x, p.y); sigPadCtx.stroke(); };
+  const end = () => { sigDrawing = false; };
+
+  canvas.onmousedown = start; canvas.onmousemove = move; window.onmouseup = end;
+  canvas.ontouchstart = start; canvas.ontouchmove = move; canvas.ontouchend = end;
+}
+function clearSig() {
+  const canvas = document.getElementById("drv-sig");
+  if (canvas && sigPadCtx) sigPadCtx.clearRect(0, 0, canvas.width, canvas.height);
+}
+
+function drvCompleteCustomer(custId) {
+  const { date, tour } = getDriverTour();
+  const c = tour.customers.find(x => x.id === custId);
+  if (!c) return;
+  if (!c.status) return alert("Bitte zuerst 'Entladen' oder 'Problem' wählen.");
+
+  const signerName = document.getElementById("drv-signer").value.trim();
+  if (!signerName) return alert("Bitte den Klarnamen eingeben.");
+
+  const returnedRC = parseInt(document.getElementById("drv-ret-rc").value, 10) || 0;
+  const sigCanvas = document.getElementById("drv-sig");
+  const signature = sigCanvas ? sigCanvas.toDataURL("image/png") : "";
+
+  c.delivered = true;
+  c.returnedRC = returnedRC;
+  c.signerName = signerName;
+  c.signature = signature;
+  c.endTime = new Date().toISOString();
+
+  const veh = db.vehicles.find(v => v.id === tour.vehicleId);
+  db.archive.push({
+    id: uid("arch"),
+    date,
+    routeNr: tour.routeNr,
+    driverName: loggedDriver.name,
+    vehiclePlate: veh ? veh.kennzeichen : "",
+    kdnr: c.kdnr,
+    customerName: c.name,
+    status: c.status,
+    startTime: c.startTime,
+    endTime: c.endTime,
+    deliveredRC: c.rc,
+    returnedRC: c.returnedRC,
+    signerName: c.signerName,
+    signature: c.signature
+  });
+
+  saveDB();
+  drvMode = "deliveryList";
+  renderDriverApp();
+}
+
+function drvFinishTour() {
+  const { tour } = getDriverTour();
+  tour.tourFinished = true;
+  saveDB();
+  alert("Tour erfolgreich beendet!");
+  drvMode = "overview";
+  renderDriverApp();
+}
+
+/* =========================================================
+   INIT
+   ========================================================= */
+function renderAll() {
+  renderVehicles();
+  renderDrivers();
+  renderRoutes();
+  renderDispo();
+  renderArchive();
+}
+renderAll();
+</script><script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyCdZKm7CZ78VircAmg5gTHnXHykNuDbzlo",
+    authDomain: "fuhrpark-dispo.firebaseapp.com",
+    databaseURL: "https://fuhrpark-dispo-default-rtdb.europe-west1.firebasedatabase.app",
+    projectId: "fuhrpark-dispo",
+    storageBucket: "fuhrpark-dispo.firebasestorage.app",
+    messagingSenderId: "989817763990",
+    appId: "1:989817763990:web:2a75b92d0e75c4d095eab7"
+  };
+
+  const pill = document.getElementById("sync-status");
+  const app = initializeApp(firebaseConfig);
+  const rtdb = getDatabase(app);
+  const dbRef = ref(rtdb, "fuhrpark_dispo_v2");
+
+  window.__pushFirebaseDB = (payload) => {
+    set(dbRef, payload)
+      .then(() => {
+        if (pill) {
+          pill.textContent = "Live-Sync aktiv";
+          pill.classList.add("live");
+        }
+      })
+      .catch((err) => {
+        console.error("Firebase Push-Fehler:", err);
+        if (pill) {
+          pill.textContent = "Sync-Fehler";
+          pill.classList.remove("live");
+        }
+      });
+  };
+
+  onValue(dbRef, (snap) => {
+    if (pill) {
+      pill.textContent = "Live-Sync aktiv";
+      pill.classList.add("live");
+    }
+
+    const tag = document.activeElement?.tagName;
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+    if (!snap.exists()) return;
+
+    isApplyingRemote = true;
+    db = normalizeDB(snap.val());
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+    renderAll();
+    isApplyingRemote = false;
+  }, (err) => {
+    console.error("Firebase Read-Fehler:", err);
+    if (pill) {
+      pill.textContent = "Kein Zugriff (Regeln prüfen)";
+      pill.classList.remove("live");
+    }
+  });
 </script>
-</body>
 </body>
 </html>
